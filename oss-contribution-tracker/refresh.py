@@ -190,7 +190,7 @@ def discourse_post_count(base_url: str, username: str) -> int | None:
 
 def gitea_items(slug: str, kind: str) -> list[dict]:
     url = (f"https://projects.blender.org/api/v1/repos/{slug}/issues"
-           f"?type={kind}&state=all&created_by={AUTHOR}&limit=50")
+           f"?type={kind}&state=open&created_by={AUTHOR}&limit=50")
     out = run(["curl", "-fsS", "--max-time", "20", url])
     items = json.loads(out or "[]")
     if not isinstance(items, list):
@@ -218,12 +218,13 @@ def gitea_data(slug: str) -> tuple[list[dict], list[dict], bool]:
         if cached is None:
             raise RuntimeError("Gitea is unavailable and no saved Blender data exists")
         print("Gitea is unavailable; using saved Blender data", file=sys.stderr)
-        return cached["issues"], cached["prs"], True
+        return ([i for i in cached["issues"] if i["state"] == "open"],
+                [i for i in cached["prs"] if i["state"] == "open"], True)
 
 
 def gitlab_items(slug: str, kind: str) -> list[dict]:
     encoded_slug = urllib.parse.quote(slug, safe='')
-    url = f"https://gitlab.com/api/v4/projects/{encoded_slug}/{kind}?author_username={AUTHOR}&state=all"
+    url = f"https://gitlab.com/api/v4/projects/{encoded_slug}/{kind}?author_username={AUTHOR}&state=opened"
     cmd = ["curl", "-s"]
     if "GITLAB_TOKEN" in os.environ:
         cmd += ["-H", f"PRIVATE-TOKEN: {os.environ['GITLAB_TOKEN']}"]
@@ -238,13 +239,13 @@ def gitlab_items(slug: str, kind: str) -> list[dict]:
 def invent_items(slug: str, kind: str) -> list[dict]:
     encoded_slug = urllib.parse.quote(slug, safe="")
     url = (f"https://invent.kde.org/api/v4/projects/{encoded_slug}/{kind}"
-           "?author_username=buildercontrib&state=all&per_page=100")
+           "?author_username=buildercontrib&state=opened&per_page=100")
     items = json.loads(run(["curl", "-fsS", "--max-time", "20", url]))
     if not isinstance(items, list):
         raise ValueError("KDE Invent returned an invalid item list")
     return [{"n": i["iid"], "url": i["web_url"],
-             "state": "open" if i["state"] == "opened" else i["state"],
-             "title": i["title"]} for i in items]
+             "state": "open", "title": i["title"]} for i in items
+            if i["state"] == "opened"]
 
 
 def invent_data(slug: str) -> tuple[list[dict], list[dict], bool]:
@@ -256,7 +257,8 @@ def invent_data(slug: str) -> tuple[list[dict], list[dict], bool]:
         if cached is None:
             raise RuntimeError("KDE Invent is unavailable and no saved Glaxnimate data exists")
         print("KDE Invent is unavailable; using saved Glaxnimate data", file=sys.stderr)
-        return cached["issues"], cached["prs"], True
+        return ([i for i in cached["issues"] if i["state"] == "open"],
+                [i for i in cached["prs"] if i["state"] == "open"], True)
 
 
 def collect() -> dict:
@@ -266,8 +268,8 @@ def collect() -> dict:
     for _k, _n, host, slug, _c, _l, _t in REPOS:
         if host == "github":
             repo_flags += ["--repo", slug]
-    gh_issues = gh_search("issues", repo_flags)
-    gh_prs = gh_search("prs", repo_flags)
+    gh_issues = gh_search("issues", ["--state", "open", *repo_flags])
+    gh_prs = gh_search("prs", ["--state", "open", *repo_flags])
 
     def gh_items(rows: list[dict], slug: str) -> list[dict]:
         name = slug.split("/")[-1]
@@ -291,12 +293,12 @@ def collect() -> dict:
                        "url": i["web_url"],
                        "state": "open" if i["state"] == "opened" else i["state"],
                        "title": i["title"]}
-                      for i in gitlab_items(slug, "issues")]
+                      for i in gitlab_items(slug, "issues") if i["state"] == "opened"]
             prs = [{"n": i["iid"],
                     "url": i["web_url"],
                     "state": "open" if i["state"] == "opened" else i["state"],
                     "title": i["title"]}
-                   for i in gitlab_items(slug, "merge_requests")]
+                   for i in gitlab_items(slug, "merge_requests") if i["state"] == "opened"]
         elif host == "invent":
             issues, prs, stale = invent_data(slug)
         repo = {"key": key, "name": name, "host": host, "color": col,
@@ -388,10 +390,6 @@ def active_count(items: list[dict]) -> int:
     return sum(1 for i in items if i["state"] == "open")
 
 
-def resolved_items(items: list[dict]) -> list[dict]:
-    return [i for i in items if i["state"] != "open"]
-
-
 def item_row(item: dict) -> str:
     state = item["state"]
     return (f'<li class="item item--{state}">'
@@ -414,18 +412,13 @@ def esc(s: str) -> str:
 
 def account_column(items: list[dict], target: int, label: str) -> str:
     active = [i for i in items if i["state"] == "open"]
-    resolved = resolved_items(items)
     if active:
         entries = '<ul class="items">' + "".join(item_row(i) for i in active) + "</ul>"
     else:
         entries = '<p class="none">Nothing open.</p>'
-    done = ""
-    if resolved:
-        done = (f'<details class="done"><summary>{len(resolved)} merged or closed</summary>'
-                '<ul class="items">' + "".join(item_row(i) for i in resolved) + "</ul></details>")
     return (f'<div class="col">'
             f'<h4 class="col__head">{label} {count_label(len(active), target)}</h4>'
-            f'{entries}{done}</div>')
+            f'{entries}</div>')
 
 
 def account_mark(repo: dict, cls: str) -> str:
@@ -475,7 +468,6 @@ def build_html(data: dict) -> str:
 
     active_issues = sum(active_count(r["issues"]) for r in repos)
     active_prs = sum(active_count(r["prs"]) for r in repos)
-    total_merged = sum(1 for r in repos for i in r["prs"] if i["state"] == "merged")
     cap = sum(r["target"] for r in repos)
 
     trial_rows = "".join(summary_row(by_key[k], by_key[k]["target"]) for k in order)
@@ -494,7 +486,7 @@ def build_html(data: dict) -> str:
             .replace("<!--TB_ISSUES-->", str(active_issues))
             .replace("<!--TB_PRS-->", str(active_prs))
             .replace("<!--TB_CAPHALF-->", str(cap))
-            .replace("<!--TB_MERGED-->", str(total_merged))
+            .replace("<!--TB_MERGED-->", "0")
             .replace("<!--TRIAL_ROWS-->", trial_rows)
             .replace("<!--ACCOUNTS-->", accounts))
 

@@ -1,6 +1,6 @@
 {
-  "as_of": "2026-09-01",
-  "week_start": "2026-08-31",
+  "as_of": "2026-11-28",
+  "week_start": "2026-11-23",
   "author": "Builder106",
   "repos": [
     {
@@ -11,12 +11,6 @@
       "logo": "gltf-blender-io.svg",
       "target": 3,
       "issues": [
-        {
-          "n": 2725,
-          "url": "https://github.com/KhronosGroup/glTF-Blender-IO/issues/2725",
-          "state": "closed",
-          "title": "Export crashes: bpy.utils.resource_path('SYSTEM_LIBS') raises ValueError on Blender 5.1 (any export, any scene)"
-        },
         {
           "n": 2726,
           "url": "https://github.com/KhronosGroup/glTF-Blender-IO/issues/2726",
@@ -38,28 +32,16 @@
       ],
       "prs": [
         {
-          "n": 2710,
-          "url": "https://github.com/KhronosGroup/glTF-Blender-IO/pull/2710",
+          "n": 2780,
+          "url": "https://github.com/KhronosGroup/glTF-Blender-IO/pull/2780",
           "state": "open",
-          "title": "Fix #2492: normalize image path before existence check"
+          "title": "Fix #2697: keep skin when a non-deforming root is filtered"
         },
         {
-          "n": 2711,
-          "url": "https://github.com/KhronosGroup/glTF-Blender-IO/pull/2711",
+          "n": 2790,
+          "url": "https://github.com/KhronosGroup/glTF-Blender-IO/pull/2790",
           "state": "open",
-          "title": "Fix #2691: keep image name suffixes like \".001\" on export"
-        },
-        {
-          "n": 2712,
-          "url": "https://github.com/KhronosGroup/glTF-Blender-IO/pull/2712",
-          "state": "open",
-          "title": "Fix #2592: avoid export recursion when an ancestor is bone-parented to the skinning armature"
-        },
-        {
-          "n": 2724,
-          "url": "https://github.com/KhronosGroup/glTF-Blender-IO/pull/2724",
-          "state": "open",
-          "title": "Fix #2579: keep blender_idxs in sync with dots_edges dedup"
+          "title": "Import animation extras onto Actions"
         }
       ]
     },
@@ -92,22 +74,22 @@
       ],
       "prs": [
         {
+          "n": 166366,
+          "url": "https://projects.blender.org/blender/blender/pulls/166366",
+          "state": "open",
+          "title": "fix(obj): export packed image textures"
+        },
+        {
           "n": 161146,
           "url": "https://projects.blender.org/blender/blender/pulls/161146",
           "state": "open",
-          "title": "Fix #127683: Vertex groups lost when parenting mesh to armature with linked data"
+          "title": "Fix #127683: Vertex groups lost when parenting to armature with linked data"
         },
         {
           "n": 160429,
           "url": "https://projects.blender.org/blender/blender/pulls/160429",
           "state": "open",
-          "title": "Fix #146649: to_mesh ignores Library Override materials"
-        },
-        {
-          "n": 160359,
-          "url": "https://projects.blender.org/blender/blender/pulls/160359",
-          "state": "merged",
-          "title": "PyDoc: Document the undo argument when calling operators"
+          "title": "Fix #146649: Object.to_mesh() ignores object-linked materials"
         }
       ]
     },
@@ -130,21 +112,9 @@
           "url": "https://github.com/python/cpython/issues/153769",
           "state": "open",
           "title": "`ipaddress`: `subnet_of()` and `supernet_of()` raise confusing `TypeError` wrapping an `AttributeError` when passed an Address object"
-        },
-        {
-          "n": 153771,
-          "url": "https://github.com/python/cpython/issues/153771",
-          "state": "open",
-          "title": "`zipfile.ZipFile.writestr()` raises `AttributeError` instead of accepting `os.PathLike` objects (e.g. `pathlib.Path`)"
         }
       ],
       "prs": [
-        {
-          "n": 151750,
-          "url": "https://github.com/python/cpython/pull/151750",
-          "state": "open",
-          "title": "gh-139140: Document that reading __annotations__ via __dict__ is unre\u2026"
-        },
         {
           "n": 151772,
           "url": "https://github.com/python/cpython/pull/151772",
@@ -166,15 +136,15 @@
       "color": "#ffcc00",
       "logo": "fury.svg",
       "target": 3,
-      "issues": [],
-      "prs": [
+      "issues": [
         {
-          "n": 1381,
-          "url": "https://github.com/fury-gl/fury/pull/1381",
+          "n": 1417,
+          "url": "https://github.com/fury-gl/fury/issues/1417",
           "state": "open",
-          "title": "fix(motion): distinguish paused from stopped"
+          "title": "Timeline duration stays stale when adding a child animation"
         }
-      ]
+      ],
+      "prs": []
     },
     {
       "key": "neovim",
@@ -203,32 +173,7 @@
           "title": "RPC: Support NVIM_TCP_TOKEN_FILE handshake in official clients"
         }
       ],
-      "prs": [
-        {
-          "n": 40682,
-          "url": "https://github.com/neovim/neovim/pull/40682",
-          "state": "closed",
-          "title": "fix: note nil is valid in vim.validate() optional-arg errors"
-        },
-        {
-          "n": 40760,
-          "url": "https://github.com/neovim/neovim/pull/40760",
-          "state": "closed",
-          "title": "fix(startup): do not abort --embed if --listen is provided"
-        },
-        {
-          "n": 40761,
-          "url": "https://github.com/neovim/neovim/pull/40761",
-          "state": "closed",
-          "title": "fix(remote): error when --server is used with --headless but no --remote subcommand"
-        },
-        {
-          "n": 40764,
-          "url": "https://github.com/neovim/neovim/pull/40764",
-          "state": "closed",
-          "title": "fix(lua): nice error message when passing vim.NIL to ipairs/pairs/next"
-        }
-      ]
+      "prs": []
     },
     {
       "key": "glaxnimate",
@@ -239,6 +184,12 @@
       "target": 1,
       "issues": [],
       "prs": [
+        {
+          "n": 119,
+          "url": "https://invent.kde.org/graphics/glaxnimate/-/merge_requests/119",
+          "state": "open",
+          "title": "Preserve easing when joining static properties"
+        },
         {
           "n": 118,
           "url": "https://invent.kde.org/graphics/glaxnimate/-/merge_requests/118",
@@ -256,26 +207,19 @@
       "target": 1,
       "issues": [
         {
-          "n": 8398,
-          "url": "https://gitlab.com/gitlab-org/cli/-/work_items/8398",
+          "n": 8813,
+          "url": "https://gitlab.com/gitlab-org/cli/-/work_items/8813",
           "state": "open",
-          "title": "Refactor: Unify issueURLPathRE and issueMetadataFromURL logic"
-        }
-      ],
-      "prs": [
-        {
-          "n": 3452,
-          "url": "https://gitlab.com/gitlab-org/cli/-/merge_requests/3452",
-          "state": "merged",
-          "title": "feat: add variable import command"
+          "title": "Dependency Firewall misparses Cargo crate names containing `-<digit>`"
         },
         {
-          "n": 3444,
-          "url": "https://gitlab.com/gitlab-org/cli/-/merge_requests/3444",
-          "state": "merged",
-          "title": "docs: Document XDG Base Directory support for glab config"
+          "n": 8812,
+          "url": "https://gitlab.com/gitlab-org/cli/-/work_items/8812",
+          "state": "open",
+          "title": "`glab mr view` does not parse merge request URLs for one-character project paths"
         }
-      ]
+      ],
+      "prs": []
     },
     {
       "key": "gitlab",
@@ -286,32 +230,13 @@
       "target": 1,
       "issues": [
         {
-          "n": 606331,
-          "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/606331",
+          "n": 643405,
+          "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/643405",
           "state": "open",
-          "title": "Trim AWS storage configuration strings on form submit in offline transfer export"
+          "title": "Moving an issue still discards description-version links"
         }
       ],
-      "prs": [
-        {
-          "n": 241671,
-          "url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/241671",
-          "state": "merged",
-          "title": "Guard against nil pipeline in codequality reports comparer"
-        },
-        {
-          "n": 228354,
-          "url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/228354",
-          "state": "closed",
-          "title": "Fix unguarded codequalityReportsComparer.status access and nil pipeline guard"
-        },
-        {
-          "n": 225571,
-          "url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/225571",
-          "state": "merged",
-          "title": "Use localStorage for per-list sort persistence"
-        }
-      ]
+      "prs": []
     },
     {
       "key": "gitlab-runner",
@@ -320,14 +245,7 @@
       "color": "#FC6D26",
       "logo": "gitlab.svg",
       "target": 1,
-      "issues": [
-        {
-          "n": 39609,
-          "url": "https://gitlab.com/gitlab-org/gitlab-runner/-/work_items/39609",
-          "state": "open",
-          "title": "Support multiple builds in docker-machine executor"
-        }
-      ],
+      "issues": [],
       "prs": [
         {
           "n": 6969,
@@ -343,12 +261,12 @@
       {
         "url": "https://github.com/KhronosGroup/glTF-Blender-IO/issues/2709",
         "title": "Sun Lights: exported normalized intensity differs from previous versions",
-        "date": "2026-07-15"
+        "date": "2026-09-26"
       },
       {
         "url": "https://github.com/KhronosGroup/glTF-Blender-IO/issues/2492",
         "title": "Wrong absolute path of images",
-        "date": "2026-06-15"
+        "date": "2026-09-10"
       }
     ],
     "python/cpython": [
@@ -360,29 +278,23 @@
       {
         "url": "https://github.com/python/cpython/issues/139140",
         "title": "Document that accessing `__annotations__` through `__dict__` no longer works",
-        "date": "2026-06-19"
+        "date": "2026-11-01"
       }
     ],
-    "neovim/neovim": [
-      {
-        "url": "https://github.com/neovim/neovim/issues/38456",
-        "title": "`--embed --listen ...` still exits if stdio channel closes",
-        "date": "2026-07-15"
-      }
-    ],
-    "fury-gl/fury": []
+    "fury-gl/fury": [],
+    "neovim/neovim": []
   },
   "gh_reviews": {
     "KhronosGroup/glTF-Blender-IO": [],
     "python/cpython": [],
-    "neovim/neovim": [],
-    "fury-gl/fury": []
+    "fury-gl/fury": [],
+    "neovim/neovim": []
   },
   "gh_discussions": {
     "KhronosGroup/glTF-Blender-IO": [],
     "python/cpython": [],
-    "neovim/neovim": [],
-    "fury-gl/fury": []
+    "fury-gl/fury": [],
+    "neovim/neovim": []
   },
   "discourse": {
     "cpython": null
@@ -398,84 +310,84 @@
   },
   "misc": [
     {
-      "repo": "SankofaForge/design-inspiration-mcp-server",
-      "n": 1,
-      "url": "https://github.com/SankofaForge/design-inspiration-mcp-server/pull/1",
-      "state": "merged",
-      "title": "Add 2D animation asset planning",
-      "date": "2026-08-21"
-    },
-    {
-      "repo": "chloe-ek/MLH_Portfolio",
-      "n": 18,
-      "url": "https://github.com/chloe-ek/MLH_Portfolio/pull/18",
-      "state": "merged",
-      "title": "Add DB and Flask integration tests",
-      "date": "2026-07-15"
-    },
-    {
-      "repo": "WordPress/ai",
-      "n": 858,
-      "url": "https://github.com/WordPress/ai/pull/858",
+      "repo": "WordPress/abilities",
+      "n": 31,
+      "url": "https://github.com/WordPress/abilities/pull/31",
       "state": "open",
-      "title": "Abilities API: add core/read-nav-menus ability",
-      "date": "2026-07-11"
+      "title": "Add navigation menus query ability",
+      "date": "2026-11-22"
     },
     {
-      "repo": "spdx/tools-python",
-      "n": 895,
-      "url": "https://github.com/spdx/tools-python/pull/895",
-      "state": "open",
-      "title": "Add the py.typed marker to the spdx3 package",
-      "date": "2026-06-17"
+      "repo": "SankofaForge/agent-infrastructure",
+      "n": 42,
+      "url": "https://github.com/SankofaForge/agent-infrastructure/pull/42",
+      "state": "merged",
+      "title": "Harden agent infrastructure checks",
+      "date": "2026-10-24"
     },
     {
-      "repo": "ArunNGun/openTeleprompt",
+      "repo": "SankofaForge/glaxnimate-mcp-server",
+      "n": 8,
+      "url": "https://github.com/SankofaForge/glaxnimate-mcp-server/pull/8",
+      "state": "merged",
+      "title": "feat: add SVGator-style authoring and export tools",
+      "date": "2026-10-11"
+    },
+    {
+      "repo": "SankofaForge/browser-use-capture-mcp-server",
+      "n": 10,
+      "url": "https://github.com/SankofaForge/browser-use-capture-mcp-server/pull/10",
+      "state": "merged",
+      "title": "refactor(capture)!: remove capture manifest",
+      "date": "2026-10-09"
+    },
+    {
+      "repo": "SankofaForge/browser-use-capture-mcp-server",
+      "n": 9,
+      "url": "https://github.com/SankofaForge/browser-use-capture-mcp-server/pull/9",
+      "state": "merged",
+      "title": "fix(capture): prevent blank-tab overlay and pierce shadow roots",
+      "date": "2026-10-06"
+    },
+    {
+      "repo": "SankofaForge/browser-use-capture-mcp-server",
+      "n": 8,
+      "url": "https://github.com/SankofaForge/browser-use-capture-mcp-server/pull/8",
+      "state": "merged",
+      "title": "fix: await the browser mouse before scrolling",
+      "date": "2026-10-04"
+    },
+    {
+      "repo": "SankofaForge/glaxnimate-mcp-server",
+      "n": 7,
+      "url": "https://github.com/SankofaForge/glaxnimate-mcp-server/pull/7",
+      "state": "merged",
+      "title": "ci: add workflow_dispatch trigger to CI workflow",
+      "date": "2026-10-04"
+    },
+    {
+      "repo": "SankofaForge/glaxnimate-mcp-server",
       "n": 6,
-      "url": "https://github.com/ArunNGun/openTeleprompt/pull/6",
-      "state": "open",
-      "title": "chore(lint): add ESLint flat config + CI lint/build gate",
-      "date": "2026-06-10"
+      "url": "https://github.com/SankofaForge/glaxnimate-mcp-server/pull/6",
+      "state": "merged",
+      "title": "Cover Glaxnimate dry-run responses",
+      "date": "2026-10-03"
     },
     {
-      "repo": "ArunNGun/openTeleprompt",
-      "n": 5,
-      "url": "https://github.com/ArunNGun/openTeleprompt/pull/5",
-      "state": "open",
-      "title": "feat(editor): add image support to scripts (paste, drop, file picker)",
-      "date": "2026-06-10"
+      "repo": "SankofaForge/design-inspiration-mcp-server",
+      "n": 30,
+      "url": "https://github.com/SankofaForge/design-inspiration-mcp-server/pull/30",
+      "state": "merged",
+      "title": "Cover dry-run branches in design preparation",
+      "date": "2026-10-03"
     },
     {
-      "repo": "Pickle-Pixel/ApplyPilot",
-      "n": 64,
-      "url": "https://github.com/Pickle-Pixel/ApplyPilot/pull/64",
-      "state": "open",
-      "title": "Add Claude Code CLI as an LLM provider",
-      "date": "2026-06-10"
-    },
-    {
-      "repo": "tradingeconomics/tradingeconomics-python",
-      "n": 5,
-      "url": "https://github.com/tradingeconomics/tradingeconomics-python/pull/5",
-      "state": "open",
-      "title": "Fix broken function-call examples in docstrings",
-      "date": "2026-05-30"
-    },
-    {
-      "repo": "OpenSourceEconomics/dags",
-      "n": 85,
-      "url": "https://github.com/OpenSourceEconomics/dags/pull/85",
-      "state": "open",
-      "title": "Fix docs: non-string annotations are converted, not rejected",
-      "date": "2026-05-30"
-    },
-    {
-      "repo": "QuantEcon/QuantEcon.py",
-      "n": 833,
-      "url": "https://github.com/QuantEcon/QuantEcon.py/pull/833",
-      "state": "open",
-      "title": "DEPR: deprecate Matlab-like tic/tac/toc/loop_timer timers (#786)",
-      "date": "2026-05-30"
+      "repo": "SankofaForge/agent-infrastructure",
+      "n": 41,
+      "url": "https://github.com/SankofaForge/agent-infrastructure/pull/41",
+      "state": "merged",
+      "title": "Fix Gemini Vision bridge formatting",
+      "date": "2026-10-03"
     }
   ]
 }
