@@ -115,7 +115,7 @@ def run(cmd: list[str]) -> str:
 
 
 def gh_search(kind: str, extra: list[str]) -> list[dict]:
-    fields = "repository,title,state,url,number"
+    fields = "repository,title,state,url,number,closedAt"
     out = run(["gh", "search", kind, "--author", AUTHOR, "--json", fields,
                "--limit", "100", *extra])
     return json.loads(out or "[]")
@@ -188,30 +188,35 @@ def discourse_post_count(base_url: str, username: str) -> int | None:
         return None
 
 
-def gitea_items(slug: str, kind: str) -> list[dict]:
+def gitea_items(slug: str, kind: str, state: str = "open") -> list[dict]:
     url = (f"https://projects.blender.org/api/v1/repos/{slug}/issues"
-           f"?type={kind}&state=open&created_by={AUTHOR}&limit=50")
+           f"?type={kind}&state={state}&created_by={AUTHOR}&limit=100")
     out = run(["curl", "-fsS", "--max-time", "20", url])
     items = json.loads(out or "[]")
     if not isinstance(items, list):
         raise ValueError("Gitea returned an invalid item list")
+    items = [i for i in items if i.get("user", {}).get("login") == AUTHOR]
     if kind == "issues":
         return [{"n": i["number"],
                  "url": f"https://projects.blender.org/{slug}/issues/{i['number']}",
                  "state": i["state"], "title": i["title"]}
                 for i in items]
-    else:
-        return [{"n": i["number"],
-                 "url": f"https://projects.blender.org/{slug}/pulls/{i['number']}",
-                 "state": ("merged" if i.get("pull_request", {}).get("merged")
-                           else i["state"]),
-                 "title": i["title"]}
-                for i in items]
+    result = []
+    for i in items:
+        state = "merged" if i.get("pull_request", {}).get("merged") else i["state"]
+        item = {"n": i["number"],
+                "url": f"https://projects.blender.org/{slug}/pulls/{i['number']}",
+                "state": state, "title": i["title"]}
+        if state == "merged":
+            item["date"] = i.get("merged_at") or ""
+        result.append(item)
+    return result
 
 
-def gitea_data(slug: str) -> tuple[list[dict], list[dict], bool]:
+def gitea_data(slug: str) -> tuple[list[dict], list[dict], list[dict], bool]:
     try:
-        return gitea_items(slug, "issues"), gitea_items(slug, "pulls"), False
+        merged = [i for i in gitea_items(slug, "pulls", "closed") if i["state"] == "merged"]
+        return gitea_items(slug, "issues"), gitea_items(slug, "pulls"), merged, False
     except (OSError, subprocess.CalledProcessError, json.JSONDecodeError, ValueError, KeyError):
         snapshot = json.loads((ROOT / "data.json").read_text(encoding="utf-8"))
         cached = next((repo for repo in snapshot["repos"] if repo["key"] == "blender"), None)
@@ -219,12 +224,13 @@ def gitea_data(slug: str) -> tuple[list[dict], list[dict], bool]:
             raise RuntimeError("Gitea is unavailable and no saved Blender data exists")
         print("Gitea is unavailable; using saved Blender data", file=sys.stderr)
         return ([i for i in cached["issues"] if i["state"] == "open"],
-                [i for i in cached["prs"] if i["state"] == "open"], True)
+                [i for i in cached["prs"] if i["state"] == "open"],
+                cached.get("merged_prs", []), True)
 
 
-def gitlab_items(slug: str, kind: str) -> list[dict]:
+def gitlab_items(slug: str, kind: str, state: str = "opened") -> list[dict]:
     encoded_slug = urllib.parse.quote(slug, safe='')
-    url = f"https://gitlab.com/api/v4/projects/{encoded_slug}/{kind}?author_username={AUTHOR}&state=opened"
+    url = f"https://gitlab.com/api/v4/projects/{encoded_slug}/{kind}?author_username={AUTHOR}&state={state}&per_page=100"
     cmd = ["curl", "-s"]
     if "GITLAB_TOKEN" in os.environ:
         cmd += ["-H", f"PRIVATE-TOKEN: {os.environ['GITLAB_TOKEN']}"]
@@ -236,21 +242,30 @@ def gitlab_items(slug: str, kind: str) -> list[dict]:
         return []
 
 
-def invent_items(slug: str, kind: str) -> list[dict]:
+def invent_items(slug: str, kind: str, state: str = "opened") -> list[dict]:
     encoded_slug = urllib.parse.quote(slug, safe="")
     url = (f"https://invent.kde.org/api/v4/projects/{encoded_slug}/{kind}"
-           "?author_username=buildercontrib&state=opened&per_page=100")
+           f"?author_username=buildercontrib&state={state}&per_page=100")
     items = json.loads(run(["curl", "-fsS", "--max-time", "20", url]))
     if not isinstance(items, list):
         raise ValueError("KDE Invent returned an invalid item list")
-    return [{"n": i["iid"], "url": i["web_url"],
-             "state": "open", "title": i["title"]} for i in items
-            if i["state"] == "opened"]
+    result = []
+    for i in items:
+        if i["state"] not in {"opened", "merged"}:
+            continue
+        state = "merged" if i["state"] == "merged" else "open"
+        item = {"n": i["iid"], "url": i["web_url"], "state": state,
+                "title": i["title"]}
+        if state == "merged":
+            item["date"] = i.get("merged_at") or ""
+        result.append(item)
+    return result
 
 
-def invent_data(slug: str) -> tuple[list[dict], list[dict], bool]:
+def invent_data(slug: str) -> tuple[list[dict], list[dict], list[dict], bool]:
     try:
-        return invent_items(slug, "issues"), invent_items(slug, "merge_requests"), False
+        return (invent_items(slug, "issues"), invent_items(slug, "merge_requests"),
+                invent_items(slug, "merge_requests", "merged"), False)
     except (OSError, subprocess.CalledProcessError, json.JSONDecodeError, ValueError, KeyError):
         snapshot = json.loads((ROOT / "data.json").read_text(encoding="utf-8"))
         cached = next((repo for repo in snapshot["repos"] if repo["key"] == "glaxnimate"), None)
@@ -258,7 +273,8 @@ def invent_data(slug: str) -> tuple[list[dict], list[dict], bool]:
             raise RuntimeError("KDE Invent is unavailable and no saved Glaxnimate data exists")
         print("KDE Invent is unavailable; using saved Glaxnimate data", file=sys.stderr)
         return ([i for i in cached["issues"] if i["state"] == "open"],
-                [i for i in cached["prs"] if i["state"] == "open"], True)
+                [i for i in cached["prs"] if i["state"] == "open"],
+                cached.get("merged_prs", []), True)
 
 
 def collect() -> dict:
@@ -270,15 +286,19 @@ def collect() -> dict:
             repo_flags += ["--repo", slug]
     gh_issues = gh_search("issues", ["--state", "open", *repo_flags])
     gh_prs = gh_search("prs", ["--state", "open", *repo_flags])
+    gh_merged_prs = gh_search("prs", ["--state", "closed", "--merged", *repo_flags])
 
     def gh_items(rows: list[dict], slug: str) -> list[dict]:
         name = slug.split("/")[-1]
         items = []
         for r in rows:
             if r["repository"]["name"] == name:
-                items.append({"n": r["number"], "url": r["url"],
-                              "state": r["state"], "title": r["title"]})
-        return sorted(items, key=lambda x: x["n"])
+                item = {"n": r["number"], "url": r["url"],
+                        "state": r["state"], "title": r["title"]}
+                if item["state"] == "merged":
+                    item["date"] = r.get("closedAt") or ""
+                items.append(item)
+        return sorted(items, key=lambda x: (x.get("date", ""), x["n"]), reverse=True)
 
     repos = []
     for key, name, host, slug, col, logo, target in REPOS:
@@ -286,8 +306,9 @@ def collect() -> dict:
         if host == "github":
             issues = gh_items(gh_issues, slug)
             prs = gh_items(gh_prs, slug)
+            merged_prs = gh_items(gh_merged_prs, slug)
         elif host == "gitea":
-            issues, prs, stale = gitea_data(slug)
+            issues, prs, merged_prs, stale = gitea_data(slug)
         elif host == "gitlab":
             issues = [{"n": i["iid"],
                        "url": i["web_url"],
@@ -299,10 +320,15 @@ def collect() -> dict:
                     "state": "open" if i["state"] == "opened" else i["state"],
                     "title": i["title"]}
                    for i in gitlab_items(slug, "merge_requests") if i["state"] == "opened"]
+            merged_prs = [{"n": i["iid"], "url": i["web_url"], "state": "merged",
+                           "title": i["title"], "date": i.get("merged_at") or ""}
+                          for i in gitlab_items(slug, "merge_requests", "merged")
+                          if i["state"] == "merged"]
         elif host == "invent":
-            issues, prs, stale = invent_data(slug)
+            issues, prs, merged_prs, stale = invent_data(slug)
         repo = {"key": key, "name": name, "host": host, "color": col,
-                "logo": logo, "target": target, "issues": issues, "prs": prs}
+                "logo": logo, "target": target, "issues": issues, "prs": prs,
+                "merged_prs": merged_prs}
         if stale:
             repo["stale"] = True
         repos.append(repo)
@@ -421,6 +447,15 @@ def account_column(items: list[dict], target: int, label: str) -> str:
             f'{entries}</div>')
 
 
+def merged_section(items: list[dict]) -> str:
+    if not items:
+        return ""
+    entries = "".join(item_row(i) for i in items)
+    label = "pull request" if len(items) == 1 else "pull requests"
+    return (f'<details class="done"><summary>{len(items)} merged {label}</summary>'
+            f'<ul class="items">{entries}</ul></details>')
+
+
 def account_mark(repo: dict, cls: str) -> str:
     """The vendored logo with its own fills, or nothing for repos without one."""
     body, view_box, fill = logo_svg(repo["logo"])
@@ -452,6 +487,7 @@ def account_block(repo: dict, target: int) -> str:
           {account_column(repo['issues'], target, issue_label)}
           {account_column(repo['prs'], target, 'Pull requests')}
         </div>
+        {merged_section(repo.get('merged_prs', []))}
       </section>''')
 
 
@@ -459,7 +495,8 @@ def summary_row(repo: dict, target: int) -> str:
     ai, ap = active_count(repo["issues"]), active_count(repo["prs"])
     stale = " (saved results)" if repo.get("stale") else ""
     return (f'<tr><th scope="row"><a href="#{repo["key"]}">{account_mark(repo, "logo")}{repo["name"]}{stale}</a></th>'
-            f'<td>{count_label(ai, target)}</td><td>{count_label(ap, target)}</td></tr>')
+            f'<td>{count_label(ai, target)}</td><td>{count_label(ap, target)}</td>'
+            f'<td>{len(repo.get("merged_prs", []))}</td></tr>')
 
 def build_html(data: dict) -> str:
     repos = data["repos"]
@@ -468,6 +505,7 @@ def build_html(data: dict) -> str:
 
     active_issues = sum(active_count(r["issues"]) for r in repos)
     active_prs = sum(active_count(r["prs"]) for r in repos)
+    merged_prs = sum(len(r.get("merged_prs", [])) for r in repos)
     cap = sum(r["target"] for r in repos)
 
     trial_rows = "".join(summary_row(by_key[k], by_key[k]["target"]) for k in order)
@@ -486,7 +524,7 @@ def build_html(data: dict) -> str:
             .replace("<!--TB_ISSUES-->", str(active_issues))
             .replace("<!--TB_PRS-->", str(active_prs))
             .replace("<!--TB_CAPHALF-->", str(cap))
-            .replace("<!--TB_MERGED-->", "0")
+            .replace("<!--TB_MERGED-->", str(merged_prs))
             .replace("<!--TRIAL_ROWS-->", trial_rows)
             .replace("<!--ACCOUNTS-->", accounts))
 

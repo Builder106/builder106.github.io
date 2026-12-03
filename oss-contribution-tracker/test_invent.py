@@ -20,9 +20,10 @@ class TestInventFallback(unittest.TestCase):
         saved = next(repo for repo in snapshot["repos"] if repo["key"] == "glaxnimate")
         with mock.patch.object(refresh, "invent_items", side_effect=subprocess.CalledProcessError(22, "curl")):
             with contextlib.redirect_stderr(io.StringIO()):
-                issues, prs, stale = refresh.invent_data("graphics/glaxnimate")
+                issues, prs, merged_prs, stale = refresh.invent_data("graphics/glaxnimate")
         self.assertEqual(issues, saved["issues"])
         self.assertEqual(prs, saved["prs"])
+        self.assertEqual(merged_prs, saved.get("merged_prs", []))
         self.assertTrue(stale)
 
         saved["stale"] = True

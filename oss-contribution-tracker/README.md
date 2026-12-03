@@ -35,8 +35,9 @@ Target repos: `KhronosGroup/glTF-Blender-IO`, `blender/blender` (Gitea),
 with the listed GitLab projects. The target is three issues and three PRs for
 the first five projects and one of each for KDE Glaxnimate and the GitLab
 projects. KDE's Bugzilla reports are not included in the Invent issue count.
-Only open items are collected and shown. Merged and closed items are omitted
-from the snapshot and page.
+Open items are tracked against the active contribution targets. Merged pull
+requests are collected and shown separately as completed work; closed,
+unmerged items remain omitted.
 
 ## How it updates
 

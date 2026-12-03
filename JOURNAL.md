@@ -5,6 +5,10 @@
 > Reverse-chronological; one paragraph max per entry.
 > Tags: #decision #pivot #incident #quote #feedback #milestone.
 
+## 2026-12-03: Keep merged work beside the active pipeline #decision
+
+The OSS contribution tracker now keeps merged pull requests as completed work instead of dropping them during refresh. Open issues and pull requests still measure the current GSoC pipeline, while each project has a separate expandable merged list and the summary includes the completed total. The refresh handles GitHub, Blender, GitLab, and KDE Invent independently, and keeps saved merged results if Blender or KDE Invent is unavailable.
+
 ## 2026-11-27: Lighter demo playback #decision
 
 The project panel now offers each demo as H.264 MP4 first and VP9 WebM second. VP9 has no hardware decoder on Safari or older Macs, so it decoded on the CPU while the 3D room rendered behind the panel. The room also stops rendering once the camera has settled behind an open panel (frameloop switches to on-demand after 1.5 s) and wakes for the next camera flight.

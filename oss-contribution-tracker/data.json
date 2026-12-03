@@ -1,6 +1,6 @@
 {
-  "as_of": "2026-11-28",
-  "week_start": "2026-11-23",
+  "as_of": "2026-12-03",
+  "week_start": "2026-11-30",
   "author": "Builder106",
   "repos": [
     {
@@ -12,10 +12,10 @@
       "target": 3,
       "issues": [
         {
-          "n": 2726,
-          "url": "https://github.com/KhronosGroup/glTF-Blender-IO/issues/2726",
+          "n": 2728,
+          "url": "https://github.com/KhronosGroup/glTF-Blender-IO/issues/2728",
           "state": "open",
-          "title": "Metaball objects export as empty geometry (missing from CURVE/SURFACE/FONT mesh-conversion list)"
+          "title": "Shape key custom slider range (slider_min/slider_max) is lost on export/reimport"
         },
         {
           "n": 2727,
@@ -24,24 +24,54 @@
           "title": "Animated Emission Strength: KHR_materials_emissive_strength extension left empty when initial value is <= 1.0"
         },
         {
-          "n": 2728,
-          "url": "https://github.com/KhronosGroup/glTF-Blender-IO/issues/2728",
+          "n": 2726,
+          "url": "https://github.com/KhronosGroup/glTF-Blender-IO/issues/2726",
           "state": "open",
-          "title": "Shape key custom slider range (slider_min/slider_max) is lost on export/reimport"
+          "title": "Metaball objects export as empty geometry (missing from CURVE/SURFACE/FONT mesh-conversion list)"
         }
       ],
       "prs": [
-        {
-          "n": 2780,
-          "url": "https://github.com/KhronosGroup/glTF-Blender-IO/pull/2780",
-          "state": "open",
-          "title": "Fix #2697: keep skin when a non-deforming root is filtered"
-        },
         {
           "n": 2790,
           "url": "https://github.com/KhronosGroup/glTF-Blender-IO/pull/2790",
           "state": "open",
           "title": "Import animation extras onto Actions"
+        },
+        {
+          "n": 2780,
+          "url": "https://github.com/KhronosGroup/glTF-Blender-IO/pull/2780",
+          "state": "open",
+          "title": "Fix #2697: keep skin when a non-deforming root is filtered"
+        }
+      ],
+      "merged_prs": [
+        {
+          "n": 2710,
+          "url": "https://github.com/KhronosGroup/glTF-Blender-IO/pull/2710",
+          "state": "merged",
+          "title": "Fix #2492: normalize image path before existence check",
+          "date": "2026-09-10T15:32:09Z"
+        },
+        {
+          "n": 2711,
+          "url": "https://github.com/KhronosGroup/glTF-Blender-IO/pull/2711",
+          "state": "merged",
+          "title": "Fix #2691: keep image name suffixes like \".001\" on export",
+          "date": "2026-09-10T15:26:34Z"
+        },
+        {
+          "n": 2712,
+          "url": "https://github.com/KhronosGroup/glTF-Blender-IO/pull/2712",
+          "state": "merged",
+          "title": "Fix #2592: avoid export recursion when an ancestor is bone-parented to the skinning armature",
+          "date": "2026-09-10T15:19:45Z"
+        },
+        {
+          "n": 2724,
+          "url": "https://github.com/KhronosGroup/glTF-Blender-IO/pull/2724",
+          "state": "merged",
+          "title": "Fix #2579: keep blender_idxs in sync with dots_edges dedup",
+          "date": "2026-09-10T09:26:02Z"
         }
       ]
     },
@@ -91,6 +121,15 @@
           "state": "open",
           "title": "Fix #146649: Object.to_mesh() ignores object-linked materials"
         }
+      ],
+      "merged_prs": [
+        {
+          "n": 160359,
+          "url": "https://projects.blender.org/blender/blender/pulls/160359",
+          "state": "merged",
+          "title": "PyDoc: Document the undo argument when calling operators",
+          "date": ""
+        }
       ]
     },
     {
@@ -102,30 +141,53 @@
       "target": 3,
       "issues": [
         {
-          "n": 151769,
-          "url": "https://github.com/python/cpython/issues/151769",
-          "state": "open",
-          "title": "IPv6Address ordering is scope-id-blind, breaking trichotomy and making sorted()/min()/max() non-deterministic for scoped addresses"
-        },
-        {
           "n": 153769,
           "url": "https://github.com/python/cpython/issues/153769",
           "state": "open",
           "title": "`ipaddress`: `subnet_of()` and `supernet_of()` raise confusing `TypeError` wrapping an `AttributeError` when passed an Address object"
+        },
+        {
+          "n": 151769,
+          "url": "https://github.com/python/cpython/issues/151769",
+          "state": "open",
+          "title": "IPv6Address ordering is scope-id-blind, breaking trichotomy and making sorted()/min()/max() non-deterministic for scoped addresses"
         }
       ],
       "prs": [
-        {
-          "n": 151772,
-          "url": "https://github.com/python/cpython/pull/151772",
-          "state": "open",
-          "title": "gh-151769: Make IPv6Address ordering scope_id-aware"
-        },
         {
           "n": 151811,
           "url": "https://github.com/python/cpython/pull/151811",
           "state": "open",
           "title": "gh-140665: Substitute PEP 696 defaults referencing other parameters"
+        },
+        {
+          "n": 151772,
+          "url": "https://github.com/python/cpython/pull/151772",
+          "state": "open",
+          "title": "gh-151769: Make IPv6Address ordering scope_id-aware"
+        }
+      ],
+      "merged_prs": [
+        {
+          "n": 162013,
+          "url": "https://github.com/python/cpython/pull/162013",
+          "state": "merged",
+          "title": "gh-161788: Document path-like support in shutil.which()",
+          "date": "2026-11-14T23:53:42Z"
+        },
+        {
+          "n": 161789,
+          "url": "https://github.com/python/cpython/pull/161789",
+          "state": "merged",
+          "title": "gh-161788: Handle path-like commands in shutil.which()",
+          "date": "2026-11-14T17:39:52Z"
+        },
+        {
+          "n": 151750,
+          "url": "https://github.com/python/cpython/pull/151750",
+          "state": "merged",
+          "title": "gh-139140: Document that reading __annotations__ via __dict__ is unre\u2026",
+          "date": "2026-11-01T00:18:16Z"
         }
       ]
     },
@@ -144,7 +206,16 @@
           "title": "Timeline duration stays stale when adding a child animation"
         }
       ],
-      "prs": []
+      "prs": [],
+      "merged_prs": [
+        {
+          "n": 1381,
+          "url": "https://github.com/fury-gl/fury/pull/1381",
+          "state": "merged",
+          "title": "fix(motion): distinguish paused from stopped",
+          "date": "2026-11-16T23:12:43Z"
+        }
+      ]
     },
     {
       "key": "neovim",
@@ -155,10 +226,10 @@
       "target": 3,
       "issues": [
         {
-          "n": 40820,
-          "url": "https://github.com/neovim/neovim/issues/40820",
+          "n": 40822,
+          "url": "https://github.com/neovim/neovim/issues/40822",
           "state": "open",
-          "title": "RPC: TCP Authentication Token Generation & Secure Storage"
+          "title": "RPC: Support NVIM_TCP_TOKEN_FILE handshake in official clients"
         },
         {
           "n": 40821,
@@ -167,13 +238,14 @@
           "title": "RPC: TCP Channel Authentication State Machine & RPC Enforcement"
         },
         {
-          "n": 40822,
-          "url": "https://github.com/neovim/neovim/issues/40822",
+          "n": 40820,
+          "url": "https://github.com/neovim/neovim/issues/40820",
           "state": "open",
-          "title": "RPC: Support NVIM_TCP_TOKEN_FILE handshake in official clients"
+          "title": "RPC: TCP Authentication Token Generation & Secure Storage"
         }
       ],
-      "prs": []
+      "prs": [],
+      "merged_prs": []
     },
     {
       "key": "glaxnimate",
@@ -196,6 +268,22 @@
           "state": "open",
           "title": "Fix out-of-bounds access in Python method calls"
         }
+      ],
+      "merged_prs": [
+        {
+          "n": 121,
+          "url": "https://invent.kde.org/graphics/glaxnimate/-/merge_requests/121",
+          "state": "merged",
+          "title": "Pin noto-emoji clone to release tag v2.051 for Android builds",
+          "date": "2026-11-17T10:59:44.935Z"
+        },
+        {
+          "n": 120,
+          "url": "https://invent.kde.org/graphics/glaxnimate/-/merge_requests/120",
+          "state": "merged",
+          "title": "Export animated repeater opacity to SVG",
+          "date": "2026-11-17T11:32:14.872Z"
+        }
       ]
     },
     {
@@ -211,15 +299,32 @@
           "url": "https://gitlab.com/gitlab-org/cli/-/work_items/8813",
           "state": "open",
           "title": "Dependency Firewall misparses Cargo crate names containing `-<digit>`"
-        },
-        {
-          "n": 8812,
-          "url": "https://gitlab.com/gitlab-org/cli/-/work_items/8812",
-          "state": "open",
-          "title": "`glab mr view` does not parse merge request URLs for one-character project paths"
         }
       ],
-      "prs": []
+      "prs": [
+        {
+          "n": 4604,
+          "url": "https://gitlab.com/gitlab-org/cli/-/merge_requests/4604",
+          "state": "open",
+          "title": "fix(dependency-firewall): parse cargo version suffix"
+        }
+      ],
+      "merged_prs": [
+        {
+          "n": 3452,
+          "url": "https://gitlab.com/gitlab-org/cli/-/merge_requests/3452",
+          "state": "merged",
+          "title": "feat: add variable import command",
+          "date": "2026-07-16T17:03:52.306Z"
+        },
+        {
+          "n": 3444,
+          "url": "https://gitlab.com/gitlab-org/cli/-/merge_requests/3444",
+          "state": "merged",
+          "title": "docs: Document XDG Base Directory support for glab config",
+          "date": "2026-07-17T09:32:49.619Z"
+        }
+      ]
     },
     {
       "key": "gitlab",
@@ -228,15 +333,24 @@
       "color": "#FC6D26",
       "logo": "gitlab.svg",
       "target": 1,
-      "issues": [
+      "issues": [],
+      "prs": [],
+      "merged_prs": [
         {
-          "n": 643405,
-          "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/643405",
-          "state": "open",
-          "title": "Moving an issue still discards description-version links"
+          "n": 241671,
+          "url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/241671",
+          "state": "merged",
+          "title": "Guard against nil pipeline in codequality reports comparer",
+          "date": "2026-08-05T07:28:54.130Z"
+        },
+        {
+          "n": 225571,
+          "url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/225571",
+          "state": "merged",
+          "title": "Use localStorage for per-list sort persistence",
+          "date": "2026-03-19T14:23:29.331Z"
         }
-      ],
-      "prs": []
+      ]
     },
     {
       "key": "gitlab-runner",
@@ -251,9 +365,10 @@
           "n": 6969,
           "url": "https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/6969",
           "state": "open",
-          "title": "Support executing multiple concurrent builds per Docker Machine"
+          "title": "Draft: Support multiple builds per Docker Machine"
         }
-      ]
+      ],
+      "merged_prs": []
     }
   ],
   "gh_comments": {
