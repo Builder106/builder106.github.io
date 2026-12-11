@@ -114,15 +114,16 @@
           "url": "https://projects.blender.org/blender/blender/pulls/161146",
           "state": "open",
           "title": "Fix #127683: Vertex groups lost when parenting to armature with linked data"
-        },
-        {
-          "n": 160429,
-          "url": "https://projects.blender.org/blender/blender/pulls/160429",
-          "state": "open",
-          "title": "Fix #146649: Object.to_mesh() ignores object-linked materials"
         }
       ],
       "merged_prs": [
+        {
+          "n": 160429,
+          "url": "https://projects.blender.org/blender/blender/pulls/160429",
+          "state": "merged",
+          "title": "Fix #146649: Object.to_mesh() ignores object-linked materials",
+          "date": "2026-12-03T14:41:53Z"
+        },
         {
           "n": 160359,
           "url": "https://projects.blender.org/blender/blender/pulls/160359",
