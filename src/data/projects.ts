@@ -96,7 +96,7 @@ export const projects: Project[] = [
     id: 'econos',
     name: 'EconOS',
     cluster: 'quant',
-    headline: 'A MARL economy where every viewer watches the same live kernel',
+    headline: 'A shared economy where AI agents set prices and wages',
     blurb:
       'A sandbox economy where learning agents set prices, wages and spending on their own. Every pane of its tiling desktop reads from one live simulation.',
     stack: ['Python', 'PettingZoo', 'PPO', 'FastAPI', 'WebSocket'],
@@ -237,7 +237,7 @@ export const projects: Project[] = [
     id: 'linuxbenchhub',
     name: 'LinuxBenchHub',
     cluster: 'analyst',
-    headline: 'Phoronix Test Suite runs captured monthly in CI',
+    headline: 'Three Linux distros benchmarked on the same machine every month',
     blurb:
       'Ubuntu, Fedora and Debian benchmarked on identical hardware every month. The dashboard and the written analysis read the same results, so they always agree.',
     stack: ['Ruby on Rails', 'R', 'Phoronix Test Suite', 'GitHub Actions', 'Docker'],
@@ -277,7 +277,7 @@ export const projects: Project[] = [
     id: 'halberd',
     name: 'Halberd',
     cluster: 'security',
-    headline: 'An MCP firewall that refuses a DROP TABLE in 2.6 µs',
+    headline: 'Stops an AI agent from running a harmful command',
     blurb:
       'A firewall between an AI agent and the tools it calls. It checks every request against your rules and blocks harmful ones before they run.',
     stack: ['Go', 'WebAssembly', 'Next.js', 'JSON-RPC', 'MCP'],
@@ -293,7 +293,7 @@ export const projects: Project[] = [
     id: 'quarry',
     name: 'Quarry',
     cluster: 'security',
-    headline: 'A 188-byte Yul executor and 99.89% arb prediction',
+    headline: 'A crypto arbitrage bot run by a tiny on-chain contract',
     blurb:
       "An arbitrage bot that trades right after a large swap moves a crypto exchange's price, funded by a flash loan through a tiny on-chain contract.",
     stack: ['Solidity', 'Yul', 'TypeScript', 'Foundry', 'Bun'],
@@ -320,7 +320,7 @@ export const projects: Project[] = [
     id: 'tcg-cabt-lab',
     name: 'TCG CABT Lab',
     cluster: 'ml',
-    headline: '4 preregistered studies, 7,200 held-out games each',
+    headline: 'Does a varied training diet help a card-game AI?',
     blurb:
       'Does training a card-game AI against varied opponents help it face new decks? Four preregistered studies found no difference, and you can replay 360 games card by card.',
     stack: ['Python', 'NumPy', 'CABT', 'Astro', 'Blender'],
@@ -337,7 +337,7 @@ export const projects: Project[] = [
     id: 'vgc-rulebreak',
     name: 'VGC Rulebreak',
     cluster: 'ml',
-    headline: '1,188 held-out games with Protect cut from 16 to 8 PP',
+    headline: 'How game-playing agents cope when a rule changes',
     blurb:
       "How do game-playing agents cope when a rule changes? With a key move's uses cut in half, no agent ran out in 1,188 games, and every battle replays in the browser.",
     stack: ['Python', 'Pokémon Showdown', 'TypeScript', 'Astro'],
@@ -353,7 +353,7 @@ export const projects: Project[] = [
     id: 'tradetell',
     name: 'TradeTell',
     cluster: 'ml',
-    headline: 'Four recorded days, 40,000 ticks per good, and answers that cite their sources',
+    headline: 'Replay a trading challenge and ask it questions',
     blurb:
       'A study tool for the IMC Prosperity trading challenge. Scrub through recorded market days, replay a trader, or ask questions that cite their sources.',
     stack: ['Python', 'Streamlit', 'Groq', 'RAG', 'Canvas'],
