@@ -305,6 +305,8 @@ def collect() -> dict:
         stale = False
         if host == "github":
             issues = gh_items(gh_issues, slug)
+            if key == "neovim":
+                issues = [issue for issue in issues if issue["n"] not in {40820, 40821, 40822}]
             prs = gh_items(gh_prs, slug)
             merged_prs = gh_items(gh_merged_prs, slug)
         elif host == "gitea":

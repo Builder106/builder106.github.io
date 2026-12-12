@@ -225,26 +225,7 @@
       "color": "#57A143",
       "logo": "neovim.svg",
       "target": 3,
-      "issues": [
-        {
-          "n": 40822,
-          "url": "https://github.com/neovim/neovim/issues/40822",
-          "state": "open",
-          "title": "RPC: Support NVIM_TCP_TOKEN_FILE handshake in official clients"
-        },
-        {
-          "n": 40821,
-          "url": "https://github.com/neovim/neovim/issues/40821",
-          "state": "open",
-          "title": "RPC: TCP Channel Authentication State Machine & RPC Enforcement"
-        },
-        {
-          "n": 40820,
-          "url": "https://github.com/neovim/neovim/issues/40820",
-          "state": "open",
-          "title": "RPC: TCP Authentication Token Generation & Secure Storage"
-        }
-      ],
+      "issues": [],
       "prs": [],
       "merged_prs": []
     },
