@@ -564,22 +564,37 @@ export function ServerRoom({
 
   // Landscape labels sit at fixed world positions, so racks lined up in
   // depth throw their labels on top of each other. Keep the nearest
-  // (largest on screen) label and hide any farther one it overlaps.
+  // (largest on screen) label in place and lift any farther one it
+  // overlaps until it clears. Uses the `translate` property so the
+  // float animation's `transform` keeps working.
   useEffect(() => {
     if (variant === 'portrait') return;
     const id = window.setInterval(() => {
       const labels = Array.from(
         document.querySelectorAll<HTMLElement>('.rack-label:not(.rack-label--terminal)'),
       );
-      const sized = labels.map((el) => ({ el, r: el.getBoundingClientRect() }));
-      sized.sort((a, b) => b.r.width * b.r.height - a.r.width * a.r.height);
-      const kept: DOMRect[] = [];
-      for (const { el, r } of sized) {
-        const hit = kept.some(
-          (k) => r.left < k.right && r.right > k.left && r.top < k.bottom && r.bottom > k.top,
-        );
-        el.style.visibility = hit ? 'hidden' : '';
-        if (!hit) kept.push(r);
+      const sized = labels.map((el) => {
+        const lift = Number(el.dataset.lift ?? 0);
+        const r = el.getBoundingClientRect();
+        return { el, left: r.left, right: r.right, top: r.top + lift, height: r.height };
+      });
+      sized.sort((a, b) => (b.right - b.left) * b.height - (a.right - a.left) * a.height);
+      const placed: { left: number; right: number; top: number; bottom: number }[] = [];
+      for (const { el, left, right, top, height } of sized) {
+        let y = top;
+        for (let moved = true; moved;) {
+          moved = false;
+          for (const k of placed) {
+            if (left < k.right && right > k.left && y < k.bottom && y + height > k.top) {
+              y = k.top - height - 4;
+              moved = true;
+            }
+          }
+        }
+        const lift = Math.round(top - y);
+        el.dataset.lift = String(lift);
+        el.style.translate = lift ? `0 ${-lift}px` : '';
+        placed.push({ left, right, top: y, bottom: y + height });
       }
     }, 250);
     return () => window.clearInterval(id);
