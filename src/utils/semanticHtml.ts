@@ -15,7 +15,6 @@ import { CLUSTER_DISPLAY, projects, type ProjectCluster } from '../data/projects
 // in lockstep with the data instead of being hand-maintained.
 
 const EMAIL = 'vaughanolayinka@gmail.com';
-const PHONE = '+1 475 331 4070';
 const SITE_URL = 'https://yinkavaughan.me';
 
 const SOCIALS = [
@@ -27,8 +26,7 @@ const SOCIALS = [
 const BIO =
   'Built a limit-order-book matching engine at ~18M orders/sec in OCaml, a multi-agent reinforcement-learning economic OS in Python, and a neural network from scratch in C99. Economics + Computer Science at Wesleyan University (declaring fall 2026), based in Middletown, Connecticut.';
 
-const CURRENT =
-  'Currently: ramping up on quant trading systems and shipping side projects on the side.';
+const CURRENT = 'Currently: learning quant trading systems and building side projects.';
 
 // Narrative order the discipline clusters are presented in — matches the
 // five rack "wings" authored in the 3D scene (see AISLE_ORDER in
@@ -133,13 +131,12 @@ export function buildSemanticContentHTML(): string {
     const inCluster = projectsForCluster(cluster);
     if (inCluster.length === 0) return ''; // never emit an empty wing
     const label = escape(CLUSTER_DISPLAY[cluster]);
-    const count = inCluster.length;
     const blurb = CLUSTER_BLURB[cluster]
       ? `<p>${escape(CLUSTER_BLURB[cluster] as string)}</p>`
       : '';
     return [
       `<section aria-labelledby="cluster-${cluster}-heading">`,
-      `<h3 id="cluster-${cluster}-heading">${label} cluster (${count} ${count === 1 ? 'rack' : 'racks'})</h3>`,
+      `<h3 id="cluster-${cluster}-heading">${label}</h3>`,
       blurb,
       inCluster.map(renderProject).join(''),
       `</section>`,
@@ -166,12 +163,7 @@ export function buildSemanticContentHTML(): string {
       )}</a></li>`,
   ).join('');
 
-  const sceneDesc =
-    `This portfolio is an interactive 3D scene rendered as a server farm. ` +
-    `Each of the ${projects.length} projects below is a server rack, and the racks are ` +
-    `grouped into ${CLUSTER_ORDER.length} discipline clusters — ${clusterNameList()}. ` +
-    `The 3D canvas itself is not machine-readable; the text below is a complete mirror of ` +
-    `that scene — every rack, grouped by its cluster, with the same headline, description, stack, and links.`;
+  const sceneDesc = `${projects.length} projects across ${clusterNameList()}.`;
 
   return [
     `<main class="sr-only" aria-label="Olayinka David Vaughan — portfolio content">`,
@@ -183,7 +175,6 @@ export function buildSemanticContentHTML(): string {
     `<h2 id="contact-heading">Contact</h2>`,
     `<ul>`,
     `<li>Email: <a href="mailto:${escape(EMAIL)}">${escape(EMAIL)}</a></li>`,
-    `<li>Phone: <a href="tel:${escape(PHONE.replace(/\s/g, ''))}">${escape(PHONE)}</a></li>`,
     `<li>Location: Middletown, Connecticut, United States</li>`,
     socialsItems,
     `<li>Resume: <a href="/Olayinka_Vaughan_Resume.pdf">Download PDF</a></li>`,

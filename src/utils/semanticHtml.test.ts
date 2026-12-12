@@ -9,8 +9,8 @@ describe('semanticHtml generator utilities', () => {
     expect(html).toContain('<h1>Olayinka David Vaughan</h1>');
     expect(html).toContain('<h2 id="projects-heading">Projects</h2>');
     expect(html).toContain('<h2 id="experience-heading">Experience</h2>');
-    expect(html).toContain('quant cluster');
-    expect(html).toContain('SWE cluster');
+    expect(html).toContain('<h3 id="cluster-quant-heading">quant</h3>');
+    expect(html).toContain('<h3 id="cluster-swe-heading">SWE</h3>');
   });
 
   it('buildStructuredDataJSON generates valid JSON-LD graph', () => {

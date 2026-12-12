@@ -9,7 +9,6 @@ import { projects } from '@/data/projects';
 // you've built.
 
 const EMAIL = 'vaughanolayinka@gmail.com';
-const PHONE = '+1 475 331 4070';
 
 const SOCIALS = [
   { label: 'GitHub', href: 'https://github.com/Builder106' },
@@ -32,9 +31,6 @@ export function SemanticContent() {
         <ul>
           <li>
             Email: <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
-          </li>
-          <li>
-            Phone: <a href={`tel:${PHONE.replace(/\s/g, '')}`}>{PHONE}</a>
           </li>
           <li>Location: Middletown, Connecticut, United States</li>
           {SOCIALS.map((s) => (
