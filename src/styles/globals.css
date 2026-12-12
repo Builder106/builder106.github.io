@@ -172,14 +172,6 @@ button {
   letter-spacing: 0.04em;
 }
 
-.rack-label__cluster {
-  color: var(--neon-cyan);
-  font-size: 9px;
-  letter-spacing: 0.15em;
-  text-transform: lowercase;
-  text-shadow: 0 0 6px rgba(76, 242, 255, 0.4);
-}
-
 .rack-label--terminal {
   border-color: rgba(255, 184, 76, 0.5);
   box-shadow:
@@ -198,11 +190,6 @@ button {
 
 .rack-label--terminal .rack-label__name {
   color: var(--neon-amber);
-}
-
-.rack-label--terminal .rack-label__cluster {
-  color: rgba(255, 184, 76, 0.7);
-  text-shadow: 0 0 6px rgba(255, 184, 76, 0.4);
 }
 
 @keyframes rack-label-float {
@@ -233,9 +220,5 @@ button {
   .rack-label__name {
     font-size: 22px;
     letter-spacing: 0.02em;
-  }
-  .rack-label__cluster {
-    font-size: 14px;
-    letter-spacing: 0.14em;
   }
 }

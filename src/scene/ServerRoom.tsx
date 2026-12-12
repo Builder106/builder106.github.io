@@ -1,4 +1,4 @@
-import { AISLE_ORDER, CLUSTER_DISPLAY, projects } from '@/data/projects';
+import { AISLE_ORDER, projects } from '@/data/projects';
 import { isAutomatedEnvironment } from '@/utils/isAutomated';
 import {
   Grid,
@@ -561,6 +561,29 @@ export function ServerRoom({
   // cheaply.
   const [scrollProgress, setScrollProgress] = useState(0);
   useEffect(() => aisleScroll.subscribe(setScrollProgress), []);
+
+  // Landscape labels sit at fixed world positions, so racks lined up in
+  // depth throw their labels on top of each other. Keep the nearest
+  // (largest on screen) label and hide any farther one it overlaps.
+  useEffect(() => {
+    if (variant === 'portrait') return;
+    const id = window.setInterval(() => {
+      const labels = Array.from(
+        document.querySelectorAll<HTMLElement>('.rack-label:not(.rack-label--terminal)'),
+      );
+      const sized = labels.map((el) => ({ el, r: el.getBoundingClientRect() }));
+      sized.sort((a, b) => b.r.width * b.r.height - a.r.width * a.r.height);
+      const kept: DOMRect[] = [];
+      for (const { el, r } of sized) {
+        const hit = kept.some(
+          (k) => r.left < k.right && r.right > k.left && r.top < k.bottom && r.bottom > k.top,
+        );
+        el.style.visibility = hit ? 'hidden' : '';
+        if (!hit) kept.push(r);
+      }
+    }, 250);
+    return () => window.clearInterval(id);
+  }, [variant]);
 
   // Idle-attractor wave. After IDLE_BEFORE_WAVE_MS of no interaction
   // a moving spotlight travels rack-to-rack along the aisle — the
@@ -1469,7 +1492,7 @@ export function ServerRoom({
             <pointLight
               key={`glow-${id}`}
               position={[anchor.position.x, 0.25, anchor.position.z]}
-              color={project.color}
+              color={waveColorForProject(id, projectsById)}
               intensity={1.6}
               distance={2.6}
               decay={2.0}
@@ -1844,10 +1867,6 @@ export function ServerRoom({
                 onClick={() => onSelect?.({ kind: 'project', projectId: id })}
               >
                 <span className="rack-label__name">{project.name}</span>
-                <span className="rack-label__cluster">
-                  {'// '}
-                  {CLUSTER_DISPLAY[project.cluster]}
-                </span>
               </button>
             </Html>
           );
