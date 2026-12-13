@@ -1,20 +1,21 @@
 import { projects, type Project } from '@/data/projects';
 import { RoundedBox, useTexture } from '@react-three/drei';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react';
 import {
   Box3,
   CanvasTexture,
   LinearFilter,
   SRGBColorSpace,
   Vector3,
+  type MeshBasicMaterial,
   type Object3D,
   type Texture,
 } from 'three';
 import type { SceneAnchor } from '../anchors';
 
-// Each rack carries a small lit display: the project's logo and name in
-// its brand colour over tinted glass, plus a looping readout from the
+// Each rack carries a small lit display: the project's name in its brand
+// colour over tinted glass (the logo stays on the rack front), plus a looping readout from the
 // Glaxnimate sprite sheet (scripts/rack-readouts/build.py). Landscape
 // mounts the display on a post above the rack; the portrait aisle puts
 // a display on each rack, angled toward the camera.
@@ -48,19 +49,21 @@ const CROP_W = 104 / 192;
 const READOUT_ASPECT = (CROP_W * 192) / 48;
 
 // Screen canvas and its size in metres.
-const CANVAS_W = 1024;
-const CANVAS_H = 384;
-const SCREEN_W = 1.2;
+const CANVAS_W = 768;
+const CANVAS_H = 288;
+const SCREEN_W = 0.9;
 const SCREEN_H = (SCREEN_W * CANVAS_H) / CANVAS_W;
 const PX = SCREEN_W / CANVAS_W;
-const TEXT_X = 290;
+const TEXT_X = 44;
 
 // Default landscape camera position (Scene.tsx ResponsiveCamera).
 const LANDSCAPE_CAMERA = new Vector3(8, 6.2, 8);
 
+const IDLE_BRIGHTNESS = 0.4;
+
 const FONT = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
 
-function drawScreen(project: Project, logo: Texture | undefined): CanvasTexture {
+function drawScreen(project: Project): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = CANVAS_W;
   canvas.height = CANVAS_H;
@@ -69,7 +72,7 @@ function drawScreen(project: Project, logo: Texture | undefined): CanvasTexture 
 
   ctx.fillStyle = '#05070c';
   ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
-  const glow = ctx.createRadialGradient(150, CANVAS_H / 2, 10, 150, CANVAS_H / 2, 620);
+  const glow = ctx.createRadialGradient(120, CANVAS_H / 2, 10, 120, CANVAS_H / 2, 520);
   glow.addColorStop(0, `${brand}40`);
   glow.addColorStop(1, `${brand}00`);
   ctx.fillStyle = glow;
@@ -80,18 +83,9 @@ function drawScreen(project: Project, logo: Texture | undefined): CanvasTexture 
   ctx.lineWidth = 3;
   ctx.strokeRect(12, 12, CANVAS_W - 24, CANVAS_H - 24);
 
-  const img = logo?.image as CanvasImageSource & { width: number; height: number };
-  if (img?.width) {
-    const box = 216;
-    const s = Math.min(box / img.width, box / img.height);
-    const w = img.width * s;
-    const h = img.height * s;
-    ctx.drawImage(img, 40 + (box - w) / 2, (CANVAS_H - h) / 2, w, h);
-  }
-
-  let size = 72;
+  let size = 64;
   ctx.font = `700 ${size}px ${FONT}`;
-  while (ctx.measureText(project.name).width > CANVAS_W - TEXT_X - 50 && size > 36) {
+  while (ctx.measureText(project.name).width > CANVAS_W - TEXT_X - 40 && size > 32) {
     size -= 2;
     ctx.font = `700 ${size}px ${FONT}`;
   }
@@ -99,7 +93,7 @@ function drawScreen(project: Project, logo: Texture | undefined): CanvasTexture 
   ctx.shadowColor = brand;
   ctx.shadowBlur = 18;
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText(project.name, TEXT_X, 150);
+  ctx.fillText(project.name, TEXT_X, 112);
 
   const tex = new CanvasTexture(canvas);
   tex.colorSpace = SRGBColorSpace;
@@ -179,8 +173,8 @@ function placeDisplays(
     const toCam = new Vector3(LANDSCAPE_CAMERA.x - cx, 0, LANDSCAPE_CAMERA.z - cz);
     const dist = toCam.length();
     const facing = n.clone().add(toCam.normalize());
-    const scale = Math.min(Math.max(dist / 8, 1), 1.4);
-    const postHeight = 0.22 + (tier.get(id) ?? 0) * SCREEN_H * 0.75;
+    const scale = Math.min(Math.max(dist / 9, 1), 1.2);
+    const postHeight = 0.22 + (tier.get(id) ?? 0) * SCREEN_H * 0.7;
     out.push({
       key: id,
       id,
@@ -198,7 +192,8 @@ interface RackDisplaysProps {
   scene: Object3D;
   anchors: Map<string, SceneAnchor>;
   projectsById: Map<string, Project>;
-  logoTextures: Record<string, Texture>;
+  hoverId: string | null;
+  wake: RefObject<Map<string, number>>;
   portrait: boolean;
   wallNormalFor: (p: Vector3) => Vector3;
   onClick: (e: ThreeEvent<MouseEvent>) => void;
@@ -210,7 +205,8 @@ export function RackDisplays({
   scene,
   anchors,
   projectsById,
-  logoTextures,
+  hoverId,
+  wake,
   portrait,
   wallNormalFor,
   onClick,
@@ -233,50 +229,65 @@ export function RackDisplays({
     const out: Record<string, CanvasTexture> = {};
     for (const id of new Set(placements.map((p) => p.id))) {
       const project = projectsById.get(id);
-      if (project) out[id] = drawScreen(project, logoTextures[id]);
+      if (project) out[id] = drawScreen(project);
     }
     return out;
-  }, [placements, projectsById, logoTextures]);
+  }, [placements, projectsById]);
   useLayoutEffect(() => () => Object.values(screens).forEach((t) => t.dispose()), [screens]);
 
   // One texture clone per display so each can sit on its own row; clones
   // share the image source, so the sheet uploads once.
   const readouts = useMemo(() => {
-    const out: { tex: Texture; row: number }[] = [];
+    const out: { id: string; tex: Texture; row: number }[] = [];
     const byId: Record<string, Texture> = {};
     for (const id of new Set(placements.map((p) => p.id))) {
       const row = SHEET_ROWS.indexOf(id);
       if (row < 0) continue;
       const tex = sheet.clone();
       tex.repeat.set(CROP_W / COLS, 1 / (BLOCKS * SHEET_ROWS.length));
-      out.push({ tex, row });
+      out.push({ id, tex, row });
       byId[id] = tex;
     }
     return { list: out, byId };
   }, [placements, sheet]);
 
-  const frameRef = useRef(-1);
-  const clockRef = useRef(0);
+  // Idle displays sit dim with their readout frozen. Hovering a rack or
+  // the idle light sweep passing over it wakes the display: it comes up
+  // to full brightness and the readout plays, then it settles back.
+  const materials = useRef(new Map<string, MeshBasicMaterial[]>());
+  const state = useRef(new Map<string, { level: number; clock: number; frame: number }>());
   useFrame((_, delta) => {
-    clockRef.current += delta;
-    const frame = Math.floor(clockRef.current * FPS) % FRAMES;
-    if (frame === frameRef.current) return;
-    frameRef.current = frame;
-    const col = frame % COLS;
-    const block = Math.floor(frame / COLS);
     const rowsPerBlock = SHEET_ROWS.length;
-    for (const { tex, row } of readouts.list) {
-      tex.offset.set(
-        (col + CROP_X0) / COLS,
-        1 - (block * rowsPerBlock + row + 1) / (BLOCKS * rowsPerBlock),
-      );
+    for (const { id, tex, row } of readouts.list) {
+      const st = state.current.get(id) ?? { level: 0, clock: 0, frame: -1 };
+      const target = id === hoverId ? 1 : Math.min(1, (wake.current.get(id) ?? 0) * 1.5);
+      st.level += (target - st.level) * (target > st.level ? 0.25 : 0.03);
+      const bright = IDLE_BRIGHTNESS + (1 - IDLE_BRIGHTNESS) * st.level;
+      for (const m of materials.current.get(id) ?? []) m.color.setScalar(bright);
+      if (st.level > 0.5) st.clock += delta;
+      const frame = Math.floor(st.clock * FPS) % FRAMES;
+      if (frame !== st.frame) {
+        st.frame = frame;
+        const block = Math.floor(frame / COLS);
+        tex.offset.set(
+          ((frame % COLS) + CROP_X0) / COLS,
+          1 - (block * rowsPerBlock + row + 1) / (BLOCKS * rowsPerBlock),
+        );
+      }
+      state.current.set(id, st);
     }
   });
+  const collect = (id: string) => (m: MeshBasicMaterial | null) => {
+    if (!m) return;
+    const list = materials.current.get(id) ?? [];
+    if (!list.includes(m)) list.push(m);
+    materials.current.set(id, list);
+  };
 
-  const readoutH = 0.21;
+  const readoutH = 0.14;
   const readoutW = readoutH * READOUT_ASPECT;
   const readoutX = TEXT_X * PX - SCREEN_W / 2 + readoutW / 2;
-  const readoutY = -0.06;
+  const readoutY = -0.07;
 
   return (
     <group>
@@ -307,12 +318,17 @@ export function RackDisplays({
               </RoundedBox>
               <mesh>
                 <planeGeometry args={[SCREEN_W, SCREEN_H]} />
-                <meshBasicMaterial map={screen} toneMapped={false} />
+                <meshBasicMaterial ref={collect(p.id)} map={screen} toneMapped={false} />
               </mesh>
               {readout && (
                 <mesh position={[readoutX, readoutY, 0.002]}>
                   <planeGeometry args={[readoutW, readoutH]} />
-                  <meshBasicMaterial map={readout} transparent toneMapped={false} />
+                  <meshBasicMaterial
+                    ref={collect(p.id)}
+                    map={readout}
+                    transparent
+                    toneMapped={false}
+                  />
                 </mesh>
               )}
             </group>

@@ -594,6 +594,8 @@ export function ServerRoom({
   const WAVE_CLUSTER_DELAY_S = 0.7;
   const lastInteractionRef = useRef<number>(0);
   const waveStartRef = useRef<number | null>(null);
+  // Per-project wave level (0..1) for the rack displays, written each frame.
+  const wakeRef = useRef(new Map<string, number>());
 
   // Variant-aware "which time slot does this rack fire in?" map.
   // Portrait = 15 slots, one per rack in AISLE_ORDER. Landscape = 5
@@ -1109,6 +1111,11 @@ export function ServerRoom({
         waveActive = true;
       }
     }
+    for (const p of projects) {
+      const slot = slotIndexByKey.get(`project:${p.id}`) ?? 0;
+      const localT = (waveElapsedS - slot * waveSlotDelayS) / WAVE_PULSE_DUR_S;
+      wakeRef.current.set(p.id, waveActive ? adsrPulse(localT) : 0);
+    }
 
     // Slot beams + floor discs + rack body wash: all three layers pulse
     // during the slot's ADSR window. Beam (peak 2.0) descends from
@@ -1550,7 +1557,8 @@ export function ServerRoom({
         scene={scene}
         anchors={anchorMap}
         projectsById={projectsById}
-        logoTextures={logoTextures}
+        hoverId={hover?.kind === 'project' ? hover.projectId : null}
+        wake={wakeRef}
         portrait={variant === 'portrait'}
         wallNormalFor={wallNormalFor}
         onClick={handleClick}
