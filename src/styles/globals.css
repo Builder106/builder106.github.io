@@ -116,6 +116,40 @@ button {
   border: 0;
 }
 
+/* Keyboard route to the projects; the rack displays are WebGL only. */
+.rack-nav {
+  position: fixed;
+  left: 16px;
+  bottom: 56px;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: min(560px, calc(100vw - 32px));
+  clip-path: inset(50%);
+}
+
+.rack-nav:focus-within {
+  clip-path: none;
+}
+
+.rack-nav button {
+  padding: 8px 12px;
+  min-height: 36px;
+  background: #080a12;
+  color: var(--text-primary);
+  border: 1px solid rgba(76, 242, 255, 0.45);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.rack-nav button:focus-visible {
+  outline: 2px solid var(--neon-cyan);
+  outline-offset: 2px;
+}
+
 /* ---------- Floating rack callouts (drei <Html>) ---------- */
 
 .rack-label {

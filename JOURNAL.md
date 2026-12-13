@@ -5,6 +5,10 @@
 > Reverse-chronological; one paragraph max per entry.
 > Tags: #decision #pivot #incident #quote #feedback #milestone.
 
+## 2026-12-13: Rack labels become displays in the room #decision
+
+The floating DOM labels read as boring once their `// cluster` tags went, and they could not hide behind racks, so they piled up and needed a declutter pass. Each rack now carries a lit display built in three.js (`src/scene/components/RackDisplays.tsx`): a metal bezel on a post with the project's logo and name in its brand colour, and a looping readout that only that project would show (the order book flickers, the sprout grows, the pips run out). The readouts are drawn and animated with Glaxnimate and packed into one sprite sheet (`scripts/rack-readouts/build.py`, output `public/img/projects/readouts.png`); the displays step through it by UV offset, so animation costs no texture uploads. Blender was dropped for the bezel because simple geometry under the scene's own lights matched the racks better than a baked image. In landscape the displays turn partway toward the opening camera and step up by distance within each cluster so none hides another; in the portrait aisle both sides of each rack carry one, angled toward the camera. Keyboard users get a focus-revealed project list in place of the old label buttons. The Glaxnimate MCP render path failed because Playwright on the VM had been upgraded without its browser; the script calls the renderer directly.
+
 ## 2026-12-03: Keep merged work beside the active pipeline #decision
 
 The OSS contribution tracker now keeps merged pull requests as completed work instead of dropping them during refresh. Open issues and pull requests still measure the current GSoC pipeline, while each project has a separate expandable merged list and the summary includes the completed total. The refresh handles GitHub, Blender, GitLab, and KDE Invent independently, and keeps saved merged results if Blender or KDE Invent is unavailable.

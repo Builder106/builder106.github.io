@@ -43,6 +43,7 @@ import { createWaveBeamMaterial, type WaveBeamUniforms } from './waveBeamShader'
 import { createWaveFloorMaterial, type WaveFloorUniforms } from './waveFloorShader';
 
 import { DistantRacks } from './components/DistantRacks';
+import { RackDisplays } from './components/RackDisplays';
 
 // Preload the one glb both variants now resolve to (portrait used to
 // load a separate amphitheater file — retired, see sceneVariant.ts).
@@ -561,44 +562,6 @@ export function ServerRoom({
   // cheaply.
   const [scrollProgress, setScrollProgress] = useState(0);
   useEffect(() => aisleScroll.subscribe(setScrollProgress), []);
-
-  // Landscape labels sit at fixed world positions, so racks lined up in
-  // depth throw their labels on top of each other. Keep the nearest
-  // (largest on screen) label in place and lift any farther one it
-  // overlaps until it clears. Uses the `translate` property so the
-  // float animation's `transform` keeps working.
-  useEffect(() => {
-    if (variant === 'portrait') return;
-    const id = window.setInterval(() => {
-      const labels = Array.from(
-        document.querySelectorAll<HTMLElement>('.rack-label:not(.rack-label--terminal)'),
-      );
-      const sized = labels.map((el) => {
-        const lift = Number(el.dataset.lift ?? 0);
-        const r = el.getBoundingClientRect();
-        return { el, left: r.left, right: r.right, top: r.top + lift, height: r.height };
-      });
-      sized.sort((a, b) => (b.right - b.left) * b.height - (a.right - a.left) * a.height);
-      const placed: { left: number; right: number; top: number; bottom: number }[] = [];
-      for (const { el, left, right, top, height } of sized) {
-        let y = top;
-        for (let moved = true; moved;) {
-          moved = false;
-          for (const k of placed) {
-            if (left < k.right && right > k.left && y < k.bottom && y + height > k.top) {
-              y = k.top - height - 4;
-              moved = true;
-            }
-          }
-        }
-        const lift = Math.round(top - y);
-        el.dataset.lift = String(lift);
-        el.style.translate = lift ? `0 ${-lift}px` : '';
-        placed.push({ left, right, top: y, bottom: y + height });
-      }
-    }, 250);
-    return () => window.clearInterval(id);
-  }, [variant]);
 
   // Idle-attractor wave. After IDLE_BEFORE_WAVE_MS of no interaction
   // a moving spotlight travels rack-to-rack along the aisle — the
@@ -1515,71 +1478,20 @@ export function ServerRoom({
           );
         })}
 
-      {/* Per-rack brand badges: each project's logo as a textured plane
-          mounted on the rack's front face, near the top. Sized to live
-          *above* the LED columns so it reads as a vendor strip on a
-          server, not a sticker covering the displays. Faces the room
-          interior so the right side of the screen reads from the
-          default vantage. */}
-      {Array.from(anchorMap.entries()).map(([id, anchor]) => {
-        const project = projectsById.get(id);
-        if (!project?.logo) return null;
-        const tex = logoTextures[id];
-        if (!tex) return null;
-        const y = anchor.position.y + 0.4;
-        if (variant === 'portrait') {
-          const FRONT_OFFSET = AISLE_HALF_WIDTH - 0.01;
-          return (
-            <group key={`logo-${id}`}>
-              <mesh position={[-FRONT_OFFSET, y, anchor.position.z]} rotation={[0, Math.PI / 2, 0]}>
-                <planeGeometry args={[0.5, 0.5]} />
-                <meshBasicMaterial map={tex} transparent toneMapped={false} />
-              </mesh>
-              <mesh position={[FRONT_OFFSET, y, anchor.position.z]} rotation={[0, -Math.PI / 2, 0]}>
-                <planeGeometry args={[0.5, 0.5]} />
-                <meshBasicMaterial map={tex} transparent toneMapped={false} />
-              </mesh>
-            </group>
-          );
-        }
-        // Landscape wall-mounted logic: anchors lie on one of the
-        // planes X=±4.7 or Z=±4.7; pick the closest. A naïve |z|>=|x|
-        // dominance check breaks down when a rack sits deep on a side
-        // wall (e.g. analyst at X=-4.7, Z=-6.5: |z| wins but the rack
-        // is still on the left wall, not the back). The AI/ML wing on the
-        // front (+Z) plane faces the entrance camera just like the back
-        // wall does, so it falls through to the same +Z-facing case — but
-        // distToFront must be in the min so it isn't mistaken for a side wall.
-        const ax = anchor.position.x;
-        const az = anchor.position.z;
-        const ANCHOR_PLANE = 4.7;
-        const distToLeft = Math.abs(ax + ANCHOR_PLANE);
-        const distToRight = Math.abs(ax - ANCHOR_PLANE);
-        const distToBack = Math.abs(az + ANCHOR_PLANE);
-        const distToFront = Math.abs(az - ANCHOR_PLANE);
-        const minDist = Math.min(distToLeft, distToRight, distToBack, distToFront);
-        const FACE_OFFSET = 0.99;
-        let nx: number, nz: number;
-        if (minDist === distToLeft) {
-          nx = 1;
-          nz = 0; // left wall, face +X
-        } else if (minDist === distToRight) {
-          nx = -1;
-          nz = 0; // right wall, face -X
-        } else {
-          nx = 0;
-          nz = 1; // back OR front wall, face +Z (toward camera)
-        }
-        const x = anchor.position.x - nx * FACE_OFFSET;
-        const z = anchor.position.z - nz * FACE_OFFSET;
-        const ry = Math.atan2(nx, nz);
-        return (
-          <mesh key={`logo-${id}`} position={[x, y, z]} rotation={[0, ry, 0]}>
-            <planeGeometry args={[0.5, 0.5]} />
-            <meshBasicMaterial map={tex} transparent toneMapped={false} />
-          </mesh>
-        );
-      })}
+      {/* Lit display on each rack: logo, name and a looping readout in
+          the project's brand colours. Replaces the old rack-face logo
+          badges and the floating DOM labels. */}
+      <RackDisplays
+        scene={scene}
+        anchors={anchorMap}
+        projectsById={projectsById}
+        logoTextures={logoTextures}
+        portrait={variant === 'portrait'}
+        wallNormalFor={wallNormalFor}
+        onClick={handleClick}
+        onPointerOver={handlePointerOver}
+        onPointerOut={handlePointerOut}
+      />
 
       {/* Polished dark floor — concept-art palette, lit by the bright
           overhead fluorescents above. Reads as glossy dark concrete
@@ -1836,55 +1748,7 @@ export function ServerRoom({
               </Html>
             );
           }
-          const project = projectsById.get(id);
-          if (!project) return null;
-          // Portrait centres each label in the aisle (x=0) so it reads
-          // as a label for the *pair* of racks at that depth rather than
-          // floating over the left rack only. The label's Z also shifts
-          // 1m back from the anchor (which was authored 1m *in front* of
-          // the rack face) so the label sits directly above the rack
-          // body — otherwise as the camera approaches the anchor, the
-          // label projects to a screen position one rack pair forward
-          // and looks like it's labelling the *next* rack instead.
-          const labelX = isPortrait ? 0 : anchor.position.x;
-          // Use the same rackZ already computed above for opacity, so
-          // both opacity and visual position track the same world Z.
-          const labelZ = isPortrait ? rackZ : anchor.position.z;
-          // Y-offset: 1.7 m on landscape (label hovers above the wall-
-          // mounted rack as a callout), 1.1 m on portrait (label sits
-          // just above the rack top so it reads as a nameplate for the
-          // rack pair, not as a balloon floating in mid-air over it).
-          const labelY = anchor.position.y + (isPortrait ? 1.1 : 1.7);
-          // Depth hierarchy (#2): couple label size to its depth-opacity so
-          // the dominant (passing) label reads full-size while a fading
-          // neighbour shrinks back, on top of the distanceFactor's natural
-          // nearer-is-bigger scaling. Landscape opacity is always 1, so the
-          // factor is a no-op there.
-          const rackLabelDistance = labelDistance * (0.72 + 0.28 * labelOpacity);
-          return (
-            <Html
-              key={id}
-              position={[labelX, labelY, labelZ]}
-              center
-              distanceFactor={rackLabelDistance}
-              style={{
-                userSelect: 'none',
-                opacity: labelOpacity,
-                transition: 'opacity 220ms ease',
-                // Disable interaction on fully-faded labels so users can't
-                // accidentally tap an invisible button.
-                pointerEvents: labelOpacity < 0.2 ? 'none' : 'auto',
-              }}
-            >
-              <button
-                type="button"
-                className="rack-label"
-                onClick={() => onSelect?.({ kind: 'project', projectId: id })}
-              >
-                <span className="rack-label__name">{project.name}</span>
-              </button>
-            </Html>
-          );
+          return null;
         })}
     </group>
   );

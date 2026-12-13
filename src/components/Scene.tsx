@@ -1,3 +1,4 @@
+import { projects } from '@/data/projects';
 import { AISLE_HOLO_Z, ServerRoom } from '@/scene/ServerRoom';
 import type { ActivePanel } from '@/scene/activePanel';
 import { aisleScroll } from '@/scene/aisleScroll';
@@ -469,6 +470,19 @@ export function Scene({ active, onSelect }: SceneProps) {
         <CameraRig target={cameraTarget} controlsRef={controlsRef} freeze={freezeOrbit} />
         {variant === 'portrait' && !panelOpen && <AisleScrollRig />}
       </Canvas>
+      {/* The rack displays live in WebGL, so give keyboard users the same
+          shortcuts as clicking a rack. Hidden until it receives focus. */}
+      <nav className="rack-nav" aria-label="Projects">
+        {projects.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => onSelect({ kind: 'project', projectId: p.id })}
+          >
+            {p.name}
+          </button>
+        ))}
+      </nav>
     </div>
   );
 }
