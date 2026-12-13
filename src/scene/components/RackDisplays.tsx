@@ -64,7 +64,7 @@ const TEXT_X = 44;
 // Default landscape camera position (Scene.tsx ResponsiveCamera).
 const LANDSCAPE_CAMERA = new Vector3(8, 6.2, 8);
 
-const IDLE_BRIGHTNESS = 0.4;
+const IDLE_BRIGHTNESS = 0.7;
 
 const FONT = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
 
@@ -101,17 +101,22 @@ function drawScreen(project: Project): CanvasTexture {
     ctx.stroke();
   }
 
-  let size = 64;
+  let size = 80;
   ctx.font = `700 ${size}px ${FONT}`;
   while (ctx.measureText(project.name).width > CANVAS_W - TEXT_X - 40 && size > 32) {
     size -= 2;
     ctx.font = `700 ${size}px ${FONT}`;
   }
-  ctx.fillStyle = brand;
-  ctx.shadowColor = brand;
-  ctx.shadowBlur = 18;
+  // Brand glow first, then a white-hot core on top so the name reads
+  // against anything behind the panel.
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText(project.name, TEXT_X, 112);
+  ctx.shadowColor = brand;
+  ctx.shadowBlur = 28;
+  ctx.fillStyle = brand;
+  ctx.fillText(project.name, TEXT_X, 120);
+  ctx.shadowBlur = 6;
+  ctx.fillStyle = '#ffffffe0';
+  ctx.fillText(project.name, TEXT_X, 120);
 
   const tex = new CanvasTexture(canvas);
   tex.colorSpace = SRGBColorSpace;
@@ -210,7 +215,7 @@ function placeDisplays(
     const toCam = new Vector3(LANDSCAPE_CAMERA.x - cx, 0, LANDSCAPE_CAMERA.z - cz);
     const dist = toCam.length();
     const facing = n.clone().add(toCam.normalize());
-    const scale = Math.min(Math.max(dist / 9, 1), 1.2);
+    const scale = Math.min(Math.max(dist / 8, 1.1), 1.4);
     const postHeight = 0.22 + (tier.get(id) ?? 0) * SCREEN_H * 0.7;
     out.push({
       key: id,
@@ -383,12 +388,24 @@ export function RackDisplays({
                 onPointerOver={onPointerOver}
                 onPointerOut={onPointerOut}
               >
-                <mesh>
+                {/* Smoked glass behind the light mutes whatever sits
+                    behind the panel, so the name keeps its contrast. */}
+                <mesh position={[0, 0, -0.004]} renderOrder={1}>
+                  <planeGeometry args={[SCREEN_W, SCREEN_H]} />
+                  <meshBasicMaterial
+                    color="#03050b"
+                    transparent
+                    opacity={0.6}
+                    depthWrite={false}
+                    toneMapped={false}
+                  />
+                </mesh>
+                <mesh renderOrder={2}>
                   <planeGeometry args={[SCREEN_W, SCREEN_H]} />
                   <meshBasicMaterial ref={collect(p.id)} map={screen.panel} {...holo} />
                 </mesh>
                 {readout && (
-                  <mesh position={[readoutX, readoutY, 0.002]}>
+                  <mesh position={[readoutX, readoutY, 0.002]} renderOrder={3}>
                     <planeGeometry args={[readoutW, readoutH]} />
                     <meshBasicMaterial ref={collect(p.id)} map={readout} {...holo} />
                   </mesh>
