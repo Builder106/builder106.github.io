@@ -1478,9 +1478,74 @@ export function ServerRoom({
           );
         })}
 
+      {/* Per-rack brand badges: each project's logo as a textured plane
+          mounted on the rack's front face, near the top. Sized to live
+          *above* the LED columns so it reads as a vendor strip on a
+          server, not a sticker covering the displays. Faces the room
+          interior so the right side of the screen reads from the
+          default vantage. */}
+      {Array.from(anchorMap.entries()).map(([id, anchor]) => {
+        const project = projectsById.get(id);
+        if (!project?.logo) return null;
+        const tex = logoTextures[id];
+        if (!tex) return null;
+        const y = anchor.position.y + 0.4;
+        if (variant === 'portrait') {
+          const FRONT_OFFSET = AISLE_HALF_WIDTH - 0.01;
+          return (
+            <group key={`logo-${id}`}>
+              <mesh position={[-FRONT_OFFSET, y, anchor.position.z]} rotation={[0, Math.PI / 2, 0]}>
+                <planeGeometry args={[0.5, 0.5]} />
+                <meshBasicMaterial map={tex} transparent toneMapped={false} />
+              </mesh>
+              <mesh position={[FRONT_OFFSET, y, anchor.position.z]} rotation={[0, -Math.PI / 2, 0]}>
+                <planeGeometry args={[0.5, 0.5]} />
+                <meshBasicMaterial map={tex} transparent toneMapped={false} />
+              </mesh>
+            </group>
+          );
+        }
+        // Landscape wall-mounted logic: anchors lie on one of the
+        // planes X=±4.7 or Z=±4.7; pick the closest. A naïve |z|>=|x|
+        // dominance check breaks down when a rack sits deep on a side
+        // wall (e.g. analyst at X=-4.7, Z=-6.5: |z| wins but the rack
+        // is still on the left wall, not the back). The AI/ML wing on the
+        // front (+Z) plane faces the entrance camera just like the back
+        // wall does, so it falls through to the same +Z-facing case — but
+        // distToFront must be in the min so it isn't mistaken for a side wall.
+        const ax = anchor.position.x;
+        const az = anchor.position.z;
+        const ANCHOR_PLANE = 4.7;
+        const distToLeft = Math.abs(ax + ANCHOR_PLANE);
+        const distToRight = Math.abs(ax - ANCHOR_PLANE);
+        const distToBack = Math.abs(az + ANCHOR_PLANE);
+        const distToFront = Math.abs(az - ANCHOR_PLANE);
+        const minDist = Math.min(distToLeft, distToRight, distToBack, distToFront);
+        const FACE_OFFSET = 0.99;
+        let nx: number, nz: number;
+        if (minDist === distToLeft) {
+          nx = 1;
+          nz = 0; // left wall, face +X
+        } else if (minDist === distToRight) {
+          nx = -1;
+          nz = 0; // right wall, face -X
+        } else {
+          nx = 0;
+          nz = 1; // back OR front wall, face +Z (toward camera)
+        }
+        const x = anchor.position.x - nx * FACE_OFFSET;
+        const z = anchor.position.z - nz * FACE_OFFSET;
+        const ry = Math.atan2(nx, nz);
+        return (
+          <mesh key={`logo-${id}`} position={[x, y, z]} rotation={[0, ry, 0]}>
+            <planeGeometry args={[0.5, 0.5]} />
+            <meshBasicMaterial map={tex} transparent toneMapped={false} />
+          </mesh>
+        );
+      })}
+
       {/* Lit display on each rack: logo, name and a looping readout in
-          the project's brand colours. Replaces the old rack-face logo
-          badges and the floating DOM labels. */}
+          the project's brand colours. Replaces the floating DOM labels. */}
       <RackDisplays
         scene={scene}
         anchors={anchorMap}
