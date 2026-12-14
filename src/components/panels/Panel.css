@@ -560,7 +560,7 @@
 .console {
   display: grid;
   grid-template-areas:
-    'term pushes'
+    'term plan'
     'status status';
   grid-template-columns: minmax(0, 1fr) 290px;
   min-height: 0;
@@ -745,21 +745,17 @@
   opacity: 0.8;
 }
 
-.console__pushes {
-  grid-area: pushes;
+.console__plan {
+  grid-area: plan;
   min-width: 0;
   padding: 18px 20px;
 }
 
-.console__pushes-title {
+.console__plan-title {
   margin-bottom: 8px;
   margin-top: 4px;
   font-size: 15px;
   font-weight: 600;
-}
-
-.repo-list {
-  list-style: none;
 }
 
 /* ---------- Floor plan (top-down room on the console) ---------- */
@@ -856,50 +852,6 @@
 
 .floor-plan__muted {
   color: var(--panel-muted);
-}
-
-.repo-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 2px 12px;
-  width: calc(100% + 20px);
-  margin: 0 -10px;
-  padding: 8px 10px;
-  text-align: left;
-  border-radius: 2px;
-  transition: background 140ms ease;
-}
-
-.repo-row:hover {
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.repo-row__name {
-  overflow: hidden;
-  font-size: 14px;
-  color: var(--text-primary);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.repo-row:hover .repo-row__name {
-  color: var(--accent);
-}
-
-.repo-row__time,
-.repo-row__lang {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--panel-muted);
-}
-
-.repo-row__time {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.repo-row__lang {
-  grid-column: 1 / -1;
 }
 
 /* tmux-style status line along the bottom of the console. */
@@ -1162,7 +1114,7 @@
     grid-template-areas:
       'term'
       'status'
-      'pushes';
+      'plan';
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1186,7 +1138,7 @@
     margin-left: 0;
   }
 
-  .console__pushes {
+  .console__plan {
     padding: 16px;
   }
 

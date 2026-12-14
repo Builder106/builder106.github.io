@@ -113,10 +113,11 @@ const BUILD_TIMESTAMP = __BUILD_TIMESTAMP__;
 // void with one hint line.
 const INITIAL_LOG: LogEntry[] = [
   { kind: 'output', text: 'ov@portfolio control console' },
-  { kind: 'system', text: 'this desk runs the room. every rack out there is a project.' },
-  { kind: 'system', text: "click a command below or type your own. 'help' lists them all." },
-  // Subtle nudge that secrets exist. Doesn't list any of them.
-  { kind: 'system', text: "(some commands are not in 'help'. try old-school unix.)" },
+  // The closing nudge hints that secrets exist without listing any.
+  {
+    kind: 'system',
+    text: "this desk runs the room. every rack out there is a project. (some commands aren't in 'help'.)",
+  },
 ];
 
 // Projects joined to their repo stats, most recent push first.
@@ -993,8 +994,8 @@ export function TradingTerminal({
     [runCommand],
   );
 
-  // First open plays a short session on its own: it types `about`,
-  // `racks` and `deploys` so a visitor sees what the console can do.
+  // First open plays a short session on its own: it types `racks`
+  // and `deploys` so a visitor sees what the console can do.
   // Any key or click hands control back. The typed text is drawn in
   // front of the empty input, so the real caret trails it.
   const [ghost, setGhost] = useState<string | null>(null);
@@ -1018,7 +1019,7 @@ export function TradingTerminal({
       timers.push(window.setTimeout(fn, delay));
     };
     let t = 900;
-    for (const cmd of ['about', 'racks', 'deploys']) {
+    for (const cmd of ['racks', 'deploys']) {
       for (let k = 1; k <= cmd.length; k++) {
         const typed = cmd.slice(0, k);
         at(t, () => setGhost(typed));
@@ -1152,8 +1153,6 @@ export function TradingTerminal({
     tabCycle.current = null;
   };
 
-  const repoRows = REPO_ROWS.slice(0, 4);
-
   // Prefix glyph per entry kind so a glance at the column tells you
   // what each line is without reading the text. Kept aligned (two
   // chars wide) so multi-line outputs stay visually columnar.
@@ -1243,29 +1242,11 @@ export function TradingTerminal({
           </form>
         </section>
 
-        <section className="console__pushes" aria-labelledby="console-pushes-title">
-          <h3 className="console__pushes-title">Floor plan</h3>
-          <ConsoleFloorPlan onNavigate={onNavigate} pinged={pinged} />
-          <h3 className="console__pushes-title" id="console-pushes-title">
-            Recent pushes
+        <section className="console__plan" aria-labelledby="console-plan-title">
+          <h3 className="console__plan-title" id="console-plan-title">
+            Floor plan
           </h3>
-          <ul className="repo-list">
-            {repoRows.map(({ project, stats }) => (
-              <li key={project.id}>
-                <button
-                  type="button"
-                  className="repo-row"
-                  onClick={() => onNavigate({ kind: 'project', projectId: project.id })}
-                >
-                  <span className="repo-row__name">{project.name}</span>
-                  <span className="repo-row__time">{relativeTime(stats.pushed_at)}</span>
-                  <span className="repo-row__lang">
-                    {stats.lang ?? CLUSTER_DISPLAY[project.cluster]}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <ConsoleFloorPlan onNavigate={onNavigate} pinged={pinged} />
         </section>
 
         <footer className="console-status">
