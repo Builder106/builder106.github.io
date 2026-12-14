@@ -14,7 +14,7 @@ interface HUDProps {
 // Heads-up display: persistent corner UI that frames the 3D scene.
 // Top-left: identity / "OV" mark. Top-right: nav. Bottom-left:
 // interaction hint (variant per pointer type — see HUD.css). Bottom-
-// right: audio mute + "ping" button (contact entry point).
+// right: audio mute + "contact" button.
 export function HUD({ onPing, audioEnabled, onToggleAudio, hasExplored }: HUDProps) {
   return (
     <div className={`hud ${hasExplored ? 'hud--explored' : ''}`}>
@@ -101,7 +101,7 @@ export function HUD({ onPing, audioEnabled, onToggleAudio, hasExplored }: HUDPro
         </button>
 
         <button className="hud__ping" onClick={onPing}>
-          ping
+          contact
         </button>
       </div>
     </div>

@@ -48,10 +48,10 @@ When("I click the trading terminal", async ({ page }: { page: Page }) => {
 });
 
 When("I click the ping button", async ({ page }: { page: Page }) => {
-  // Rendered text is "ping" — the CSS `text-transform: uppercase` only
+  // Rendered text is "contact" — the CSS `text-transform: uppercase` only
   // affects visual presentation, not the underlying text content used by
   // getByRole's accessible name match.
-  await clickButton(page, /^ping$/i);
+  await clickButton(page, /^contact$/i);
   await dwellForDemo(page);
 });
 
