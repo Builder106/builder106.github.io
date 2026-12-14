@@ -21,6 +21,13 @@ export function HUD({ onPing, audioEnabled, onToggleAudio, hasExplored }: HUDPro
       <div className="hud__corner hud__corner--tl">
         <div className="hud__mark">&lt;OV /&gt;</div>
         <div className="hud__sub">Olayinka David Vaughan</div>
+        <div className="hud__tag">
+          <span className="hud__prompt" aria-hidden>
+            &gt;
+          </span>
+          trading bots, matching engines, and everything on these racks
+          <span className="hud__caret" aria-hidden />
+        </div>
       </div>
 
       <nav className="hud__corner hud__corner--tr hud__nav">
