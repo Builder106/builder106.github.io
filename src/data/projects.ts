@@ -211,7 +211,7 @@ export const projects: Project[] = [
     links: {
       live: 'https://capitolalpha.vercel.app',
       repo: 'https://github.com/Builder106/capitol-alpha',
-      paper: 'https://doi.org/10.5281/zenodo.24560053',
+      paper: 'https://doi.org/10.5281/zenodo.24185823',
     },
     demo: '/img/projects/demos/capitol-alpha.webm',
     color: '#ff3b5c',
