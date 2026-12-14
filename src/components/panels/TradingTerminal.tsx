@@ -1,5 +1,11 @@
 import { getTrack, TRACKS, type TrackId } from '@/components/useAisleAudio';
-import { AISLE_ORDER, CLUSTER_DISPLAY, projects, type ProjectCluster } from '@/data/projects';
+import {
+  AISLE_ORDER,
+  CLUSTER_DISPLAY,
+  projects,
+  TOUR_ORDER,
+  type ProjectCluster,
+} from '@/data/projects';
 import { repoStats } from '@/data/repoStats.generated';
 import type { ActivePanel } from '@/scene/activePanel';
 import { aisleScroll } from '@/scene/aisleScroll';
@@ -14,6 +20,7 @@ import {
   type KeyboardEvent,
   type SubmitEvent,
 } from 'react';
+import { ConsoleFloorPlan } from './ConsoleFloorPlan';
 import { KvmPorts } from './KvmPorts';
 import { PanelShell } from './PanelShell';
 
@@ -92,6 +99,9 @@ function formatUptime(ms: number): string {
 type LogEntry = {
   kind: 'input' | 'output' | 'system' | 'error' | 'ok' | 'banner';
   text: string;
+  // Coloured runs for lines that name racks (each in its brand colour).
+  // `text` still carries the plain line for screen readers and tests.
+  parts?: { text: string; color?: string }[];
 };
 
 const SHORT_SHA = __BUILD_SHA__;
@@ -103,12 +113,44 @@ const BUILD_TIMESTAMP = __BUILD_TIMESTAMP__;
 // void with one hint line.
 const INITIAL_LOG: LogEntry[] = [
   { kind: 'output', text: 'ov@portfolio control console' },
-  { kind: 'system', text: `boot: build ${SHORT_SHA}` },
-  { kind: 'system', text: 'audio synth + aisleScroll attached.' },
-  { kind: 'system', text: "ready. type 'help' for commands." },
+  { kind: 'system', text: 'this desk runs the room. every rack out there is a project.' },
+  { kind: 'system', text: "click a command below or type your own. 'help' lists them all." },
   // Subtle nudge that secrets exist. Doesn't list any of them.
   { kind: 'system', text: "(some commands are not in 'help'. try old-school unix.)" },
 ];
+
+// Projects joined to their repo stats, most recent push first.
+const REPO_ROWS = projects
+  .map((p) => {
+    const repoUrl = p.links.repo;
+    if (!repoUrl) return null;
+    const slug = repoUrl.replace(/^https?:\/\/github\.com\//, '');
+    const stats = repoStats[slug];
+    if (!stats) return null;
+    return { project: p, slug, stats };
+  })
+  .filter((r): r is NonNullable<typeof r> => r !== null)
+  .sort((a, b) => b.stats.pushed_at.localeCompare(a.stats.pushed_at));
+
+const MUTED = 'var(--panel-muted)';
+
+// `racks`: every rack by wing, each id in its brand colour.
+function racksLog(): LogEntry[] {
+  const order: ProjectCluster[] = ['quant', 'swe', 'analyst', 'security', 'ml'];
+  const lines: LogEntry[] = [];
+  for (const cluster of order) {
+    const racks = TOUR_ORDER.map((id) => projects.find((p) => p.id === id)).filter(
+      (p): p is (typeof projects)[number] => p?.cluster === cluster,
+    );
+    if (racks.length === 0) continue;
+    const label = CLUSTER_DISPLAY[cluster].padEnd(10);
+    const parts = [{ text: label, color: MUTED }];
+    for (const r of racks) parts.push({ text: `${r.id}  `, color: r.color ?? 'inherit' });
+    lines.push({ kind: 'output', text: parts.map((x) => x.text).join(''), parts });
+  }
+  lines.push({ kind: 'system', text: "open one with 'open <id>' or click it on the floor plan." });
+  return lines;
+}
 
 // Keys of every hidden command — used by the `secrets` meta-command to
 // report progress, and gates persistence (localStorage entries for keys
@@ -150,6 +192,10 @@ const SECRET_KEYS = [
 // can tab-complete back to it on future sessions.
 const VISIBLE_COMMANDS = [
   'help',
+  'racks',
+  'deploys',
+  'resume',
+  'next',
   'clear',
   'about',
   'open',
@@ -360,6 +406,25 @@ export function TradingTerminal({
   // dashboard.
   const [flashedWidget, setFlashedWidget] = useState<'telemetry' | 'audio' | null>(null);
   const flashTimeoutRef = useRef<number | null>(null);
+  // Racks the floor plan flashes because a command just reported on
+  // them; cleared after the flash runs.
+  const [pinged, setPinged] = useState<ReadonlySet<string>>(() => new Set());
+  const pingTimeoutRef = useRef<number | null>(null);
+  const pingRacks = useCallback((ids: string[]) => {
+    setPinged(new Set(ids));
+    if (pingTimeoutRef.current !== null) window.clearTimeout(pingTimeoutRef.current);
+    pingTimeoutRef.current = window.setTimeout(() => {
+      setPinged(new Set());
+      pingTimeoutRef.current = null;
+    }, 1600);
+  }, []);
+  useEffect(
+    () => () => {
+      if (pingTimeoutRef.current !== null) window.clearTimeout(pingTimeoutRef.current);
+    },
+    [],
+  );
+
   const flashWidget = useCallback((key: 'telemetry' | 'audio') => {
     setFlashedWidget(key);
     if (flashTimeoutRef.current !== null) {
@@ -484,7 +549,8 @@ export function TradingTerminal({
               kind: 'output',
               text: '  nav    open <id> | goto <target> | home | end | scroll <0..1>',
             },
-            { kind: 'output', text: '  audio  mute | unmute' },
+            { kind: 'output', text: '  room   racks | deploys | resume' },
+            { kind: 'output', text: '  audio  mute | unmute | next' },
             { kind: 'output', text: '  meta   about | help | clear | secrets' },
             {
               kind: 'system',
@@ -495,10 +561,13 @@ export function TradingTerminal({
           return [{ kind: 'system', text: '__clear__' }];
         case 'about':
           return [
-            { kind: 'output', text: 'Olayinka David Vaughan — software engineer.' },
             {
               kind: 'output',
-              text: 'Quant, SWE, analyst, security, and AI/ML projects on a 3D rack-by-rack tour.',
+              text: 'Olayinka David Vaughan. quant systems and full-stack engineer, Wesleyan University.',
+            },
+            {
+              kind: 'output',
+              text: `${projects.length} projects, one rack each: quant, SWE, analyst, security, and AI/ML.`,
             },
             { kind: 'output', text: 'github @Builder106 | linkedin /in/yinka-vaughan/' },
           ];
@@ -548,6 +617,33 @@ export function TradingTerminal({
           flashWidget('telemetry');
           return [{ kind: 'ok', text: `→ scrolled to ${(clamped * 100).toFixed(0)}%` }];
         }
+        case 'racks':
+          return racksLog();
+        case 'deploys': {
+          const rows = REPO_ROWS.slice(0, 5);
+          pingRacks(rows.map((r) => r.project.id));
+          return rows.map(({ project, stats }) => {
+            const parts = [
+              { text: relativeTime(stats.pushed_at).padEnd(9), color: MUTED },
+              { text: project.id.padEnd(16), color: project.color ?? 'inherit' },
+              { text: stats.lang ?? CLUSTER_DISPLAY[project.cluster], color: MUTED },
+            ];
+            return { kind: 'output' as const, text: parts.map((x) => x.text).join(''), parts };
+          });
+        }
+        case 'resume':
+        case 'cv':
+          window.open('/Olayinka_Vaughan_Resume.pdf', '_blank', 'noopener');
+          return [{ kind: 'ok', text: '→ resume opened in a new tab' }];
+        case 'next':
+          onSelectTrack(nextTrack.id);
+          flashWidget('audio');
+          return [
+            {
+              kind: 'ok',
+              text: `→ now playing ${nextTrack.artist.toLowerCase()}, ${nextTrack.title.toLowerCase()}`,
+            },
+          ];
         case 'mute':
           if (!audioEnabled) return [{ kind: 'system', text: 'audio is already muted.' }];
           onToggleAudio();
@@ -876,11 +972,84 @@ export function TradingTerminal({
       onClose,
       onNavigate,
       onToggleAudio,
+      onSelectTrack,
+      nextTrack,
       markSecret,
       flashWidget,
       playSandwichCeremony,
+      pingRacks,
     ],
   );
+
+  const execute = useCallback(
+    (value: string) => {
+      const outputs = runCommand(value);
+      if (outputs.length === 1 && outputs[0].text === '__clear__') {
+        setLog(INITIAL_LOG);
+        return;
+      }
+      setLog((prev) => [...prev, { kind: 'input', text: value }, ...outputs]);
+    },
+    [runCommand],
+  );
+
+  // First open plays a short session on its own: it types `about`,
+  // `racks` and `deploys` so a visitor sees what the console can do.
+  // Any key or click hands control back. The typed text is drawn in
+  // front of the empty input, so the real caret trails it.
+  const [ghost, setGhost] = useState<string | null>(null);
+  const demoTimers = useRef<number[]>([]);
+  const demoDone = useRef(false);
+  const runCommandRef = useRef(runCommand);
+  useEffect(() => {
+    runCommandRef.current = runCommand;
+  }, [runCommand]);
+  const interruptDemo = useCallback(() => {
+    if (demoTimers.current.length === 0) return;
+    for (const id of demoTimers.current) window.clearTimeout(id);
+    demoTimers.current = [];
+    demoDone.current = true;
+    setGhost(null);
+  }, []);
+  useEffect(() => {
+    if (!open || demoDone.current) return;
+    const timers = demoTimers.current;
+    const at = (delay: number, fn: () => void) => {
+      timers.push(window.setTimeout(fn, delay));
+    };
+    let t = 900;
+    for (const cmd of ['about', 'racks', 'deploys']) {
+      for (let k = 1; k <= cmd.length; k++) {
+        const typed = cmd.slice(0, k);
+        at(t, () => setGhost(typed));
+        t += 70;
+      }
+      t += 420;
+      at(t, () => {
+        setGhost('');
+        const outputs = runCommandRef.current(cmd);
+        setLog((prev) => [...prev, { kind: 'input', text: cmd }]);
+        outputs.forEach((line, i) => {
+          at(90 * (i + 1), () => setLog((prev) => [...prev, line]));
+        });
+      });
+      t += 1700;
+    }
+    at(t, () => {
+      setLog((prev) => [...prev, { kind: 'system', text: 'your turn.' }]);
+      setGhost(null);
+      demoDone.current = true;
+      for (const id of timers) window.clearTimeout(id);
+      timers.length = 0;
+    });
+    return () => {
+      for (const id of timers) window.clearTimeout(id);
+      timers.length = 0;
+      setGhost(null);
+      // Closed mid-run: start clean next time.
+      if (!demoDone.current) setLog(INITIAL_LOG);
+    };
+  }, [open]);
 
   const handleSubmit = (e: SubmitEvent) => {
     e.preventDefault();
@@ -889,12 +1058,7 @@ export function TradingTerminal({
     if (!value.trim()) return;
     inputHistory.current = [value, ...inputHistory.current].slice(0, 50);
     historyCursor.current = -1;
-    const outputs = runCommand(value);
-    if (outputs.length === 1 && outputs[0].text === '__clear__') {
-      setLog(INITIAL_LOG);
-      return;
-    }
-    setLog((prev) => [...prev, { kind: 'input', text: value }, ...outputs]);
+    execute(value);
   };
 
   // Tab-cycle state. When the user hits Tab and the input has multiple
@@ -961,6 +1125,7 @@ export function TradingTerminal({
   }, [completionCommands, setInput]);
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    interruptDemo();
     if (e.key === 'Tab') {
       e.preventDefault();
       handleTab();
@@ -987,23 +1152,7 @@ export function TradingTerminal({
     tabCycle.current = null;
   };
 
-  // Derive repo activity rows: project → repoStats joined on the
-  // owner/name slug, sorted by most-recent push. Cap at six rows so
-  // the widget doesn't dominate the dashboard on a narrow viewport.
-  const repoRows = useMemo(() => {
-    return projects
-      .map((p) => {
-        const repoUrl = p.links.repo;
-        if (!repoUrl) return null;
-        const slug = repoUrl.replace(/^https?:\/\/github\.com\//, '');
-        const stats = repoStats[slug];
-        if (!stats) return null;
-        return { project: p, slug, stats };
-      })
-      .filter((r): r is NonNullable<typeof r> => r !== null)
-      .sort((a, b) => b.stats.pushed_at.localeCompare(a.stats.pushed_at))
-      .slice(0, 6);
-  }, []);
+  const repoRows = REPO_ROWS.slice(0, 4);
 
   // Prefix glyph per entry kind so a glance at the column tells you
   // what each line is without reading the text. Kept aligned (two
@@ -1035,7 +1184,7 @@ export function TradingTerminal({
         <KvmPorts activeId={variant === 'portrait' ? activeRackId : null} onNavigate={onNavigate} />
       }
     >
-      <div className="console">
+      <div className="console" onPointerDown={interruptDemo}>
         <section className="console__terminal" aria-label="Terminal">
           <div className="console-log" ref={logRef} aria-live="polite">
             {log.map((entry, i) => (
@@ -1045,8 +1194,23 @@ export function TradingTerminal({
                     {prefixFor(entry.kind)}
                   </span>
                 )}
-                <span className="console-log__text">{entry.text}</span>
+                <span className="console-log__text">
+                  {entry.parts
+                    ? entry.parts.map((part, j) => (
+                        <span key={j} style={{ color: part.color }}>
+                          {part.text}
+                        </span>
+                      ))
+                    : entry.text}
+                </span>
               </div>
+            ))}
+          </div>
+          <div className="console-chips" aria-label="Quick commands">
+            {['racks', 'deploys', 'open contact', 'resume', 'next'].map((cmd) => (
+              <button key={cmd} type="button" className="console-chip" onClick={() => execute(cmd)}>
+                {cmd}
+              </button>
             ))}
           </div>
           <form className="console-input-row" onSubmit={handleSubmit}>
@@ -1058,6 +1222,11 @@ export function TradingTerminal({
               <span className="console-prompt-prefix__cwd">~</span>
               <span className="console-prompt-prefix__sigil">$</span>
             </span>
+            {ghost !== null && (
+              <span className="console-ghost" aria-hidden>
+                {ghost}
+              </span>
+            )}
             <input
               ref={inputRef}
               type="text"
@@ -1065,7 +1234,7 @@ export function TradingTerminal({
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
               className="console-input"
-              placeholder="type a command (try 'help')"
+              placeholder={ghost === null ? "type a command (try 'help')" : ''}
               autoCapitalize="off"
               autoComplete="off"
               spellCheck={false}
@@ -1075,6 +1244,8 @@ export function TradingTerminal({
         </section>
 
         <section className="console__pushes" aria-labelledby="console-pushes-title">
+          <h3 className="console__pushes-title">Floor plan</h3>
+          <ConsoleFloorPlan onNavigate={onNavigate} pinged={pinged} />
           <h3 className="console__pushes-title" id="console-pushes-title">
             Recent pushes
           </h3>
