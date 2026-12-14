@@ -164,9 +164,16 @@
   background: url('/img/kvm/handle.webp') center / contain no-repeat;
 }
 
+/* The tape sits in a fixed slot so a short or long title never moves
+   the port keys beside it. */
+.kvm__label-slot {
+  flex: 0 0 232px;
+  min-width: 0;
+}
+
 /* Label-maker tape stuck to the faceplate: the panel title. */
 .kvm__label {
-  flex: 0 1 auto;
+  width: fit-content;
   min-width: 0;
   max-width: 220px;
   overflow: hidden;
@@ -992,6 +999,10 @@
   .kvm__step-btn {
     width: 44px;
     height: 36px;
+  }
+
+  .kvm__label-slot {
+    flex: 0 1 auto;
   }
 
   .kvm__label {

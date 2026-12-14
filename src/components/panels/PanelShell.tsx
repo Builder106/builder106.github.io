@@ -129,9 +129,11 @@ export function PanelShell({
         <div className="kvm__hinge" aria-hidden />
         <div className="kvm__tray">
           <span className="kvm__handle" aria-hidden />
-          <h2 className="panel__title kvm__label" id={titleId} ref={titleRef} tabIndex={-1}>
-            {title}
-          </h2>
+          <div className="kvm__label-slot">
+            <h2 className="panel__title kvm__label" id={titleId} ref={titleRef} tabIndex={-1}>
+              {title}
+            </h2>
+          </div>
           <div className="kvm__controls">{tray}</div>
           <button
             type="button"
