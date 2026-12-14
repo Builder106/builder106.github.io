@@ -18,6 +18,7 @@ const R3F_PROPERTIES = [
   'metalness',
   'emissive',
   'emissiveIntensity',
+  'emissiveMap',
   'depthWrite',
   'frustumCulled',
   'fog',

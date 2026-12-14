@@ -43,6 +43,7 @@ import { createWaveBeamMaterial, type WaveBeamUniforms } from './waveBeamShader'
 import { createWaveFloorMaterial, type WaveFloorUniforms } from './waveFloorShader';
 
 import { DistantRacks } from './components/DistantRacks';
+import { RackDetail } from './components/RackDetail';
 import { RackDisplays } from './components/RackDisplays';
 
 // Preload the one glb both variants now resolve to (portrait used to
@@ -1550,6 +1551,15 @@ export function ServerRoom({
           </mesh>
         );
       })}
+
+      {/* Vents, corner posts, plinths and side light strips on the
+          plain rack boxes, so racks hold up from any angle. */}
+      <RackDetail
+        scene={scene}
+        portrait={variant === 'portrait'}
+        projectsById={projectsById}
+        wallNormalFor={wallNormalFor}
+      />
 
       {/* Lit display on each rack: logo, name and a looping readout in
           the project's brand colours. Replaces the floating DOM labels. */}
