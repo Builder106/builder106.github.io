@@ -225,8 +225,10 @@ function clampLightness(hex: string): string {
 // flattened to one path. They ship as standalone files (not bundled) and the
 // chip loads them with <img>. Emscripten: emscripten-core media/logo.svg,
 // embedded images recompressed losslessly and markup run through svgo.
+// ggplot2: rstudio/hex-stickers SVG (CC0), run through svgo.
 const TAG_TO_IMAGE: Record<string, { src: string; title: string }> = {
   emscripten: { src: '/img/stack/emscripten.svg', title: 'Emscripten' },
+  ggplot2: { src: '/img/stack/ggplot2.svg', title: 'ggplot2' },
 };
 
 export function resolveStackImage(tag: string): { src: string; title: string } | null {

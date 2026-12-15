@@ -41,6 +41,7 @@ describe('resolveStackIcon', () => {
 
   it('serves multicolour logos as standalone images', () => {
     expect(resolveStackImage('Emscripten')?.src).toBe('/img/stack/emscripten.svg');
+    expect(resolveStackImage('ggplot2')?.src).toBe('/img/stack/ggplot2.svg');
     expect(resolveStackImage('Python')).toBeNull();
   });
 
