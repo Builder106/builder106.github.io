@@ -18,7 +18,7 @@ export function StackChip({ tag }: StackChipProps) {
       {icon ? (
         <svg
           className="project-card__chip-icon"
-          viewBox="0 0 24 24"
+          viewBox={icon.viewBox}
           fill={icon.hex}
           aria-hidden="true"
         >

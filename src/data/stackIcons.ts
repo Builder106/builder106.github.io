@@ -1,7 +1,10 @@
 import {
   siAppwrite,
+  siAstro,
+  siBlender,
   siBun,
   siC,
+  siCanvas,
   siDeno,
   siDocker,
   siDuckdb,
@@ -10,10 +13,12 @@ import {
   siGithubactions,
   siGo,
   siGooglegemini,
+  siJson,
   siJupyter,
   siModelcontextprotocol,
   siNextdotjs,
   siNodedotjs,
+  siNumpy,
   siOcaml,
   siOllama,
   siPandas,
@@ -34,11 +39,13 @@ import {
   siWebassembly,
   type SimpleIcon,
 } from 'simple-icons';
+import { STACK_LOGOS } from './stackLogos';
 
 export interface ResolvedStackIcon {
   path: string;
   hex: string;
   title: string;
+  viewBox: string;
 }
 
 // simple-icons exports one object per brand; this keys them by the
@@ -46,8 +53,11 @@ export interface ResolvedStackIcon {
 // spellings onto a single icon without importing it twice.
 const SLUG_ICON: Record<string, SimpleIcon> = {
   appwrite: siAppwrite,
+  astro: siAstro,
+  blender: siBlender,
   bun: siBun,
   c: siC,
+  canvas: siCanvas,
   deno: siDeno,
   docker: siDocker,
   duckdb: siDuckdb,
@@ -56,10 +66,12 @@ const SLUG_ICON: Record<string, SimpleIcon> = {
   githubactions: siGithubactions,
   go: siGo,
   googlegemini: siGooglegemini,
+  json: siJson,
   jupyter: siJupyter,
   modelcontextprotocol: siModelcontextprotocol,
   nextdotjs: siNextdotjs,
   nodedotjs: siNodedotjs,
+  numpy: siNumpy,
   ocaml: siOcaml,
   ollama: siOllama,
   pandas: siPandas,
@@ -84,8 +96,11 @@ const SLUG_ICON: Record<string, SimpleIcon> = {
 // suffixes, alternate names) intentionally point at the same slug.
 const TAG_TO_SLUG: Record<string, string> = {
   appwrite: 'appwrite',
+  astro: 'astro',
+  blender: 'blender',
   bun: 'bun',
   c99: 'c',
+  canvas: 'canvas',
   'deno 2': 'deno',
   docker: 'docker',
   duckdb: 'duckdb',
@@ -94,11 +109,13 @@ const TAG_TO_SLUG: Record<string, string> = {
   'gemini 3.1 flash lite': 'googlegemini',
   'github actions': 'githubactions',
   go: 'go',
+  'json-rpc': 'json',
   jupyter: 'jupyter',
   mcp: 'modelcontextprotocol',
   'next.js': 'nextdotjs',
   'next.js 16': 'nextdotjs',
   node: 'nodedotjs',
+  numpy: 'numpy',
   ocaml: 'ocaml',
   ollama: 'ollama',
   pandas: 'pandas',
@@ -118,6 +135,18 @@ const TAG_TO_SLUG: Record<string, string> = {
   vite: 'vite',
   'vue 3': 'vuedotjs',
   webassembly: 'webassembly',
+  yul: 'solidity',
+};
+
+// Tags whose logo lives in STACK_LOGOS instead of simple-icons.
+const TAG_TO_LOGO: Record<string, string> = {
+  groq: 'groq',
+  'oracle cloud': 'oraclecloud',
+  playwright: 'playwright',
+  'pokémon showdown': 'pokemonshowdown',
+  rekor: 'rekor',
+  sigstore: 'sigstore',
+  websocket: 'websocket',
 };
 
 // Simple Icons ships one canonical brand hex per icon; several (Next.js,
@@ -193,12 +222,23 @@ function clampLightness(hex: string): string {
 }
 
 export function resolveStackIcon(tag: string): ResolvedStackIcon | null {
-  const slug = TAG_TO_SLUG[tag.toLowerCase().trim()];
+  const key = tag.toLowerCase().trim();
+  const logo = STACK_LOGOS[TAG_TO_LOGO[key]];
+  if (logo) {
+    return {
+      path: logo.path,
+      hex: clampLightness(logo.hex),
+      title: logo.title,
+      viewBox: logo.viewBox,
+    };
+  }
+  const slug = TAG_TO_SLUG[key];
   if (!slug) return null;
   const icon = SLUG_ICON[slug];
   return {
     path: icon.path,
     hex: clampLightness(icon.hex),
     title: icon.title,
+    viewBox: '0 0 24 24',
   };
 }

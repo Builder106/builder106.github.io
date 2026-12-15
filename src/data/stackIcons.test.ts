@@ -26,7 +26,17 @@ describe('resolveStackIcon', () => {
   it('returns null for tags with no matching icon', () => {
     expect(resolveStackIcon('AI SDK 5')).toBeNull();
     expect(resolveStackIcon('vector search')).toBeNull();
-    expect(resolveStackIcon('Playwright')).toBeNull();
+    expect(resolveStackIcon('PPO')).toBeNull();
+  });
+
+  it('resolves tags to brand logos from simple-icons and the extra logo set', () => {
+    expect(resolveStackIcon('Astro')?.title).toBe('Astro');
+    expect(resolveStackIcon('NumPy')?.title).toBe('NumPy');
+    expect(resolveStackIcon('Blender')?.title).toBe('Blender');
+    expect(resolveStackIcon('Yul')?.title).toBe('Solidity');
+    expect(resolveStackIcon('Playwright')?.title).toBe('Playwright');
+    expect(resolveStackIcon('Sigstore')?.viewBox).toBe('0 0 125 120');
+    expect(resolveStackIcon('Pokémon Showdown')?.title).toBe('Pokémon Showdown');
   });
 
   it('clamps near-black brand colors so they stay visible on a dark chip', () => {
