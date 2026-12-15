@@ -21,6 +21,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { MathUtils, Vector3 } from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { CameraRig } from './CameraRig';
+import { KeyboardOrbit } from './KeyboardOrbit';
 import { RackNav } from './RackNav';
 import { useIsMobile } from './useIsMobile';
 
@@ -472,6 +473,7 @@ export function Scene({ active, onSelect }: SceneProps) {
         )}
         <CameraRig target={cameraTarget} controlsRef={controlsRef} freeze={freezeOrbit} />
         {variant === 'portrait' && !panelOpen && <AisleScrollRig />}
+        <KeyboardOrbit controlsRef={controlsRef} active={variant !== 'portrait' && !panelOpen} />
       </Canvas>
       <RackNav onSelect={onSelect} />
     </div>
