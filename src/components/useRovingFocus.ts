@@ -48,6 +48,7 @@ export function useRovingFocus<T extends HTMLElement = HTMLElement>(anchor = 0) 
 
   return {
     groupRef,
+    current,
     onKeyDown,
     tabIndexFor: (i: number) => (i === current ? 0 : -1),
     onItemFocus: (i: number) => setCurrent(i),
