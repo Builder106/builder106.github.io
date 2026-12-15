@@ -1824,6 +1824,9 @@ export function ServerRoom({
                 <button
                   type="button"
                   className="rack-label rack-label--terminal"
+                  // The keyboard route to the console is the project list;
+                  // this floating label is a pointer shortcut.
+                  tabIndex={-1}
                   onClick={() => onSelect?.({ kind: 'terminal' })}
                 >
                   <span className="rack-label__name">console</span>

@@ -133,6 +133,17 @@ button {
   clip-path: none;
 }
 
+.rack-nav__hint {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 6px 10px;
+  background: #080a12;
+  border-left: 2px solid var(--neon-cyan);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
 .rack-nav button {
   padding: 8px 12px;
   min-height: 36px;

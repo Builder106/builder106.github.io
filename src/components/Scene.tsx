@@ -1,4 +1,3 @@
-import { projects } from '@/data/projects';
 import { AISLE_HOLO_Z, ServerRoom } from '@/scene/ServerRoom';
 import type { ActivePanel } from '@/scene/activePanel';
 import { aisleScroll } from '@/scene/aisleScroll';
@@ -22,6 +21,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { MathUtils, Vector3 } from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { CameraRig } from './CameraRig';
+import { RackNav } from './RackNav';
 import { useIsMobile } from './useIsMobile';
 
 // How long to keep lerping the camera toward the active anchor (or
@@ -199,6 +199,9 @@ function AisleScrollRig() {
     };
 
     const onKey = (e: KeyboardEvent) => {
+      // A control that already used the key (the project list, a dialog)
+      // keeps it.
+      if (e.defaultPrevented) return;
       const step = 1 / 8;
       if (e.key === 'ArrowDown' || e.key === 'PageDown') {
         e.preventDefault();
@@ -470,19 +473,7 @@ export function Scene({ active, onSelect }: SceneProps) {
         <CameraRig target={cameraTarget} controlsRef={controlsRef} freeze={freezeOrbit} />
         {variant === 'portrait' && !panelOpen && <AisleScrollRig />}
       </Canvas>
-      {/* The rack displays live in WebGL, so give keyboard users the same
-          shortcuts as clicking a rack. Hidden until it receives focus. */}
-      <nav className="rack-nav" aria-label="Projects">
-        {projects.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            onClick={() => onSelect({ kind: 'project', projectId: p.id })}
-          >
-            {p.name}
-          </button>
-        ))}
-      </nav>
+      <RackNav onSelect={onSelect} />
     </div>
   );
 }

@@ -48,6 +48,9 @@ export function HUD({ onPing, audioEnabled, onToggleAudio, hasExplored }: HUDPro
           <span className="hud__hint-sep" aria-hidden />
           <span className="hud__hint-key">click</span>
           <span> a node</span>
+          <span className="hud__hint-sep" aria-hidden />
+          <span className="hud__hint-key">tab</span>
+          <span> for a list</span>
         </span>
         <span className="hud__hint hud__hint--coarse">
           <span className="hud__hint-key">tap</span>
