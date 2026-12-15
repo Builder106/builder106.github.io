@@ -1,9 +1,13 @@
 import { projects } from '@/data/projects';
 import type { ClickTarget } from '@/scene/clickResolver';
+import type { FocusEvent } from 'react';
 import { useRovingFocus } from './useRovingFocus';
 
 interface RackNavProps {
   onSelect: (target: ClickTarget) => void;
+  // The entry under the keyboard, so the room can light that rack the way a
+  // mouse hover does. Null once focus leaves the list.
+  onBrowse?: (target: ClickTarget) => void;
 }
 
 const ENTRIES: { key: string; label: string; target: ClickTarget }[] = [
@@ -20,12 +24,23 @@ const ENTRIES: { key: string; label: string; target: ClickTarget }[] = [
 // Tab stop on the page and a single one: arrow keys move between entries,
 // Enter opens one, Tab carries on to the links and controls. Hidden until it
 // has focus, and then it shows only the entry under focus, as a strip of
-// label tape.
-export function RackNav({ onSelect }: RackNavProps) {
+// label tape, while the room lights the matching rack.
+export function RackNav({ onSelect, onBrowse }: RackNavProps) {
   const { groupRef, current, onKeyDown, tabIndexFor, onItemFocus } = useRovingFocus();
 
+  const onBlur = (e: FocusEvent<HTMLElement>) => {
+    if (e.currentTarget.contains(e.relatedTarget)) return;
+    onBrowse?.(null);
+  };
+
   return (
-    <nav className="rack-nav" aria-label="Projects" ref={groupRef} onKeyDown={onKeyDown}>
+    <nav
+      className="rack-nav"
+      aria-label="Projects"
+      ref={groupRef}
+      onKeyDown={onKeyDown}
+      onBlur={onBlur}
+    >
       <div className="rack-nav__row">
         <span className="rack-nav__key" aria-hidden="true">
           ←
@@ -36,7 +51,10 @@ export function RackNav({ onSelect }: RackNavProps) {
               key={entry.key}
               type="button"
               tabIndex={tabIndexFor(i)}
-              onFocus={() => onItemFocus(i)}
+              onFocus={() => {
+                onItemFocus(i);
+                onBrowse?.(entry.target);
+              }}
               onClick={() => onSelect(entry.target)}
             >
               {entry.label}

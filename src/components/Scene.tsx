@@ -343,6 +343,7 @@ export function Scene({ active, onSelect }: SceneProps) {
 
   const panelOpen = active.kind !== 'none';
   const freezeOrbit = panelOpen;
+  const [browsing, setBrowsing] = useState<ClickTarget>(null);
 
   // While a panel covers the room, stop rendering once the camera has
   // landed: the scene sits dimmed behind the drawer, and drawing it every
@@ -444,6 +445,7 @@ export function Scene({ active, onSelect }: SceneProps) {
             panelOpen={panelOpen}
             isMobile={isMobile}
             variant={variant}
+            highlight={browsing}
           />
         </Suspense>
         {/* Portrait viewport doesn't render OrbitControls at all — its
@@ -475,7 +477,9 @@ export function Scene({ active, onSelect }: SceneProps) {
         {variant === 'portrait' && !panelOpen && <AisleScrollRig />}
         <KeyboardOrbit controlsRef={controlsRef} active={variant !== 'portrait' && !panelOpen} />
       </Canvas>
-      <RackNav onSelect={onSelect} />
+      {/* Automated browsers skip the frame loop that draws the highlight, and
+          re-rendering the room on software WebGL costs seconds per key. */}
+      <RackNav onSelect={onSelect} onBrowse={isAutomated ? undefined : setBrowsing} />
     </div>
   );
 }

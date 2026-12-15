@@ -446,6 +446,8 @@ interface ServerRoomProps {
   panelOpen?: boolean;
   isMobile?: boolean;
   variant?: SceneVariant;
+  // Lit like a mouse hover when the keyboard project list points at it.
+  highlight?: ClickTarget;
 }
 
 export function ServerRoom({
@@ -454,6 +456,7 @@ export function ServerRoom({
   panelOpen,
   isMobile = false,
   variant = 'landscape',
+  highlight = null,
 }: ServerRoomProps) {
   const isAutomated = useMemo(() => isAutomatedEnvironment(), []);
   const { scene: originalScene } = useGLTF(MODEL_URLS[variant], '/draco/');
@@ -552,7 +555,8 @@ export function ServerRoom({
   const operatorHoloShaderRef = useRef<
     (ShaderMaterial & { uniforms: OperatorHoloUniforms }) | null
   >(null);
-  const [hover, setHover] = useState<ClickTarget>(null);
+  const [pointerHover, setHover] = useState<ClickTarget>(null);
+  const hover = pointerHover ?? highlight;
   const [anchorMap, setAnchorMap] = useState<Map<string, SceneAnchor>>(new Map());
 
   // Track aisle-scroll progress so rack labels can fade based on how
@@ -773,7 +777,7 @@ export function ServerRoom({
     ledMat: Material | null;
   }>({ bodyGeom: null, bodyMat: null, ledGeom: null, ledMat: null });
 
-  useCursor(hover !== null);
+  useCursor(pointerHover !== null);
 
   // eslint-disable-next-line react-hooks/immutability -- useLayoutEffect reads outer `scene` only; rootScene from useThree not mutated here
   useLayoutEffect(() => {
