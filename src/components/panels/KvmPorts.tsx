@@ -1,3 +1,4 @@
+import { useRovingFocus } from '@/components/useRovingFocus';
 import { TOUR_ORDER, projects } from '@/data/projects';
 import type { ActivePanel } from '@/scene/activePanel';
 import type { CSSProperties } from 'react';
@@ -16,8 +17,16 @@ const RACKS = TOUR_ORDER.map((id) => projects.find((p) => p.id === id)).filter(
 // order, grouped by wing the way a switch groups its ports. Each LED takes
 // its rack's colour; pressing a key switches the screen to that rack.
 export function KvmPorts({ activeId, onNavigate }: KvmPortsProps) {
+  // One Tab stop for the whole switch, parked on the lit port; arrow keys
+  // move between the keys.
+  const { groupRef, onKeyDown, tabIndexFor, onItemFocus } = useRovingFocus<HTMLUListElement>(
+    Math.max(
+      0,
+      RACKS.findIndex((rack) => rack.id === activeId),
+    ),
+  );
   return (
-    <ul className="kvm-ports" aria-label="Racks">
+    <ul className="kvm-ports" aria-label="Racks" ref={groupRef} onKeyDown={onKeyDown}>
       {RACKS.map((rack, i) => {
         const active = rack.id === activeId;
         const wingStart = i > 0 && RACKS[i - 1].cluster !== rack.cluster;
@@ -30,6 +39,8 @@ export function KvmPorts({ activeId, onNavigate }: KvmPortsProps) {
               type="button"
               className="kvm-port"
               style={{ '--led': rack.color ?? '#4cf2ff', '--i': i } as CSSProperties}
+              tabIndex={tabIndexFor(i)}
+              onFocus={() => onItemFocus(i)}
               aria-current={active ? 'true' : undefined}
               aria-label={`Port ${i + 1}: ${rack.name}`}
               title={rack.name}

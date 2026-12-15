@@ -86,6 +86,23 @@ export function ProjectCard({ project, onClose, onNavigate }: ProjectCardProps) 
     };
   }, [shown]);
 
+  // Left and right arrows page through the racks while the card is open,
+  // the keyboard counterpart of the prev/next keys. A control that already
+  // used the key (the port keys) keeps it.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const target =
+        e.key === 'ArrowLeft' ? prevProject : e.key === 'ArrowRight' ? nextProject : null;
+      if (!target) return;
+      e.preventDefault();
+      onNavigate({ kind: 'project', projectId: target.id });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, prevProject, nextProject, onNavigate]);
+
   const tray = shown && (
     <nav className="kvm__nav" aria-label="Project navigation">
       <KvmPorts activeId={shown.id} onNavigate={onNavigate} />
@@ -96,6 +113,7 @@ export function ProjectCard({ project, onClose, onNavigate }: ProjectCardProps) 
             className="kvm__step-btn"
             onClick={() => onNavigate({ kind: 'project', projectId: prevProject.id })}
             aria-label={`Previous rack: ${prevProject.name}`}
+            aria-keyshortcuts="ArrowLeft"
             title={prevProject.name}
           >
             <span aria-hidden>←</span>
@@ -107,6 +125,7 @@ export function ProjectCard({ project, onClose, onNavigate }: ProjectCardProps) 
             className="kvm__step-btn"
             onClick={() => onNavigate({ kind: 'project', projectId: nextProject.id })}
             aria-label={`Next rack: ${nextProject.name}`}
+            aria-keyshortcuts="ArrowRight"
             title={nextProject.name}
           >
             <span aria-hidden>→</span>
