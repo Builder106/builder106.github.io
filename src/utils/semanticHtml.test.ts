@@ -13,6 +13,14 @@ describe('semanticHtml generator utilities', () => {
     expect(html).toContain('<h3 id="cluster-swe-heading">SWE</h3>');
   });
 
+  it('keeps the hidden mirror out of the Tab order', () => {
+    const html = buildSemanticContentHTML();
+    const focusable = html.match(/<(a|summary)\b[^>]*>/g) ?? [];
+
+    expect(focusable.length).toBeGreaterThan(0);
+    focusable.forEach((tag) => expect(tag).toContain('tabindex="-1"'));
+  });
+
   it('buildStructuredDataJSON generates valid JSON-LD graph', () => {
     const jsonStr = buildStructuredDataJSON('2026-07-21T00:00:00Z');
     const json = JSON.parse(jsonStr);

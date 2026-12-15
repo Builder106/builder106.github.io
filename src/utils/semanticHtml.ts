@@ -165,7 +165,7 @@ export function buildSemanticContentHTML(): string {
 
   const sceneDesc = `${projects.length} projects across ${clusterNameList()}.`;
 
-  return [
+  const html = [
     `<main class="sr-only" aria-label="Olayinka David Vaughan — portfolio content">`,
     `<h1>Olayinka David Vaughan</h1>`,
     `<p>${escape(BIO)}</p>`,
@@ -190,6 +190,11 @@ export function buildSemanticContentHTML(): string {
     `</section>`,
     `</main>`,
   ].join('');
+  // The mirror is visually hidden, so a link or summary inside it would be a
+  // Tab stop with no visible focus. tabindex=-1 keeps them out of the Tab
+  // order; screen readers still reach them through their own link and
+  // heading navigation.
+  return html.replace(/<(a|summary)\b/g, '<$1 tabindex="-1"');
 }
 
 interface ProjectCreativeWork {
