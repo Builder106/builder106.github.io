@@ -193,32 +193,6 @@
       ]
     },
     {
-      "key": "fury",
-      "name": "FURY",
-      "host": "github",
-      "color": "#ffcc00",
-      "logo": "fury.svg",
-      "target": 3,
-      "issues": [
-        {
-          "n": 1417,
-          "url": "https://github.com/fury-gl/fury/issues/1417",
-          "state": "open",
-          "title": "Timeline duration stays stale when adding a child animation"
-        }
-      ],
-      "prs": [],
-      "merged_prs": [
-        {
-          "n": 1381,
-          "url": "https://github.com/fury-gl/fury/pull/1381",
-          "state": "merged",
-          "title": "fix(motion): distinguish paused from stopped",
-          "date": "2026-11-16T23:12:43Z"
-        }
-      ]
-    },
-    {
       "key": "neovim",
       "name": "neovim/neovim",
       "host": "github",
@@ -378,19 +352,16 @@
         "date": "2026-11-01"
       }
     ],
-    "fury-gl/fury": [],
     "neovim/neovim": []
   },
   "gh_reviews": {
     "KhronosGroup/glTF-Blender-IO": [],
     "python/cpython": [],
-    "fury-gl/fury": [],
     "neovim/neovim": []
   },
   "gh_discussions": {
     "KhronosGroup/glTF-Blender-IO": [],
     "python/cpython": [],
-    "fury-gl/fury": [],
     "neovim/neovim": []
   },
   "discourse": {

@@ -37,12 +37,11 @@ OUT_DIR = ROOT.parent / "public" / "oss-contribution-tracker"
 # Simple Icons (#E87D0D); Python's official python.org SVG (two-tone
 # #306998/#FFD43B) cross-checked against the widely-used single-accent
 # #3776AB; Neovim's own neovim.io logo pack, extracted directly from the
-# SVG (#57A143). FURY uses its official documentation logo.
+# SVG (#57A143).
 REPOS = [
     ("gltf", "glTF-Blender-IO", "github", "KhronosGroup/glTF-Blender-IO", "#87C540", "gltf-blender-io.svg", 3),
     ("blender", "blender/blender", "gitea", "blender/blender", "#E87D0D", "blender.svg", 3),
     ("cpython", "python/cpython", "github", "python/cpython", "#3776AB", "cpython.svg", 3),
-    ("fury", "FURY", "github", "fury-gl/fury", "#ffcc00", "fury.svg", 3),
     ("neovim", "neovim/neovim", "github", "neovim/neovim", "#57A143", "neovim.svg", 3),
     ("glaxnimate", "KDE Glaxnimate", "invent", "graphics/glaxnimate", "#3250B0", "glaxnimate.svg", 1),
     ("gitlab-cli", "gitlab-org/cli", "gitlab", "gitlab-org/cli", "#FC6D26", "gitlab.svg", 1),
@@ -59,10 +58,6 @@ MANUAL = [
         ("Bug triage: repro, mark confirmed", "target 1 / wk", "manual", "triage"),
         ("Patch review on others' PRs", "target 1 / wk", "manual", "review"),
         ("Module meeting attendance", "pipeline-IO / glTF · weekly", "manual", "meeting"),
-    ]),
-    ("FURY", "fury", [
-        ("Answer issues / discussions", "target 1 / wk", "query", "fury:comments"),
-        ("Patch review on others' PRs", "target 1 / wk", "query", "fury:reviews"),
     ]),
     ("Neovim", "neovim", [
         ("Issue triage: label, repro, dedup", "target 1 / wk", "query", "neovim:comments"),
