@@ -1357,9 +1357,11 @@ export function ServerRoom({
               with a destination instead of fading into pure fog. */}
           {/* Terminus backdrop — caps the corridor end. Lifted a shade
               off near-black so it reads as a wall you've arrived at,
-              not just the absence of void. */}
-          <mesh position={[0, 5, AISLE_TERMINUS_Z]}>
-            <planeGeometry args={[40, 12]} />
+              not just the absence of void. Spans floor (y = −1) to the
+              ceiling slab (y = 6.25); taller, its top edge showed above
+              the ceiling as a hard line across the mobile frame. */}
+          <mesh position={[0, 2.625, AISLE_TERMINUS_Z]}>
+            <planeGeometry args={[40, 7.25]} />
             <meshBasicMaterial color="#101b30" toneMapped={false} fog />
           </mesh>
           {/* Soft backlight halo behind the hologram so the end reads as
@@ -1641,7 +1643,16 @@ export function ServerRoom({
           fluorescent-strip height closes the corridor overhead and
           mirrors the floor, so the aisle reads as an enclosed data hall.
           Deliberately darker than the floor grid so it recedes as a
-          ceiling rather than competing with it. */}
+          ceiling rather than competing with it. The Grid shader is
+          transparent, so an opaque fogged slab just above it gives the
+          roof a surface (as the floor plane does below) and fades into
+          the terminus wall instead of showing black background. */}
+      {variant === 'portrait' && (
+        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 6.25, 0]}>
+          <planeGeometry args={[140, 140]} />
+          <meshBasicMaterial color="#0c1120" fog />
+        </mesh>
+      )}
       {variant === 'portrait' && (
         <Grid
           position={[0, 6.2, 0]}
