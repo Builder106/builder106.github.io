@@ -221,6 +221,18 @@ function clampLightness(hex: string): string {
   return `#${toHex(nr)}${toHex(ng)}${toHex(nb)}`;
 }
 
+// Multicolour logos whose gradients and shading do not survive being
+// flattened to one path. They ship as standalone files (not bundled) and the
+// chip loads them with <img>. Emscripten: emscripten-core media/logo.svg,
+// embedded images recompressed losslessly and markup run through svgo.
+const TAG_TO_IMAGE: Record<string, { src: string; title: string }> = {
+  emscripten: { src: '/img/stack/emscripten.svg', title: 'Emscripten' },
+};
+
+export function resolveStackImage(tag: string): { src: string; title: string } | null {
+  return TAG_TO_IMAGE[tag.toLowerCase().trim()] ?? null;
+}
+
 export function resolveStackIcon(tag: string): ResolvedStackIcon | null {
   const key = tag.toLowerCase().trim();
   const logo = STACK_LOGOS[TAG_TO_LOGO[key]];

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { projects } from './projects';
-import { resolveStackIcon } from './stackIcons';
+import { resolveStackIcon, resolveStackImage } from './stackIcons';
 
 describe('resolveStackIcon', () => {
   it('resolves every distinct stack tag used in projects.ts to an icon or documented fallback', () => {
@@ -37,6 +37,11 @@ describe('resolveStackIcon', () => {
     expect(resolveStackIcon('Playwright')?.title).toBe('Playwright');
     expect(resolveStackIcon('Sigstore')?.viewBox).toBe('0 0 125 120');
     expect(resolveStackIcon('Pokémon Showdown')?.title).toBe('Pokémon Showdown');
+  });
+
+  it('serves multicolour logos as standalone images', () => {
+    expect(resolveStackImage('Emscripten')?.src).toBe('/img/stack/emscripten.svg');
+    expect(resolveStackImage('Python')).toBeNull();
   });
 
   it('clamps near-black brand colors so they stay visible on a dark chip', () => {
