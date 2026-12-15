@@ -74,6 +74,37 @@ test("a project opens from the list, arrows page through racks, Escape returns t
   await expect(page.locator(".rack-nav button", { hasText: entryName })).toBeFocused();
 });
 
+test("arrows page racks after a rack is opened with the mouse", async ({ page }) => {
+  await page.locator(".rack-nav button", { hasText: "EconOS" }).dispatchEvent("click");
+  const title = openDialog(page).locator("h2");
+  await expect(title).toHaveText("EconOS");
+  await expect(title).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(title).not.toHaveText("EconOS");
+  await page.keyboard.press("ArrowLeft");
+  await expect(title).toHaveText("EconOS");
+});
+
+test("arrows page racks while a port key has focus, and the port key follows", async ({ page }) => {
+  await page.locator(".rack-nav button", { hasText: "EconOS" }).dispatchEvent("click");
+  const dialog = openDialog(page);
+  const title = dialog.locator("h2");
+  await expect(title).toBeFocused();
+  const litPort = dialog.locator('.kvm-port[aria-current="true"]');
+  await litPort.focus();
+  await expect(litPort).toBeFocused();
+  const firstLabel = await litPort.getAttribute("aria-label");
+
+  await page.keyboard.press("ArrowRight");
+  await expect(title).not.toHaveText("EconOS");
+  await expect(litPort).not.toHaveAttribute("aria-label", firstLabel ?? "");
+  await expect(dialog.locator('.kvm-port[tabindex="0"]')).toHaveCount(1);
+  await expect(dialog.locator('.kvm-port[tabindex="0"]')).toHaveAttribute("aria-current", "true");
+
+  await page.keyboard.press("ArrowLeft");
+  await expect(title).toHaveText("EconOS");
+});
+
 test("the console opens from the keyboard", async ({ page }) => {
   await page.keyboard.press("Tab");
   await expect(page.locator(".rack-nav button").first()).toHaveText("Console");
