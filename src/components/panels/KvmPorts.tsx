@@ -17,8 +17,10 @@ const RACKS = TOUR_ORDER.map((id) => projects.find((p) => p.id === id)).filter(
 // order, grouped by wing the way a switch groups its ports. Each LED takes
 // its rack's colour; pressing a key switches the screen to that rack.
 export function KvmPorts({ activeId, onNavigate }: KvmPortsProps) {
-  // One Tab stop for the whole switch, parked on the lit port; arrow keys
-  // move between the keys.
+  // One Tab stop for the whole switch, parked on the lit port. With a rack
+  // on screen the card pages racks with Left and Right, wherever focus is,
+  // so the switch must not take the arrows. With none lit (the console) there
+  // is nothing to page, so the arrows move between the keys instead.
   const { groupRef, onKeyDown, tabIndexFor, onItemFocus } = useRovingFocus<HTMLUListElement>(
     Math.max(
       0,
@@ -26,7 +28,12 @@ export function KvmPorts({ activeId, onNavigate }: KvmPortsProps) {
     ),
   );
   return (
-    <ul className="kvm-ports" aria-label="Racks" ref={groupRef} onKeyDown={onKeyDown}>
+    <ul
+      className="kvm-ports"
+      aria-label="Racks"
+      ref={groupRef}
+      onKeyDown={activeId === null ? onKeyDown : undefined}
+    >
       {RACKS.map((rack, i) => {
         const active = rack.id === activeId;
         const wingStart = i > 0 && RACKS[i - 1].cluster !== rack.cluster;
