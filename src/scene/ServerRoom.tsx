@@ -42,6 +42,7 @@ import { MODEL_URLS, type SceneVariant } from './sceneVariant';
 import { createWaveBeamMaterial, type WaveBeamUniforms } from './waveBeamShader';
 import { createWaveFloorMaterial, type WaveFloorUniforms } from './waveFloorShader';
 
+import { AisleCeiling, CEIL_Y } from './components/AisleCeiling';
 import { DistantRacks } from './components/DistantRacks';
 import { RackDetail } from './components/RackDetail';
 import { RackDisplays } from './components/RackDisplays';
@@ -1291,38 +1292,18 @@ export function ServerRoom({
         onPointerOut={handlePointerOut}
       />
 
-      {/* Overhead fluorescent strips for the portrait aisle. The two-row
-          rack layout left a void above the corridor; these emissive
-          strips fill the top third of the frame and read as a real
-          data-centre's ceiling lighting receding into the fog.
-          Positioned high (y=6) and *behind* the first rack pair so the
-          camera doesn't see the front strip edge-on as a giant glow
-          slab — it starts at z=0 (between the first two rack pairs)
-          and recedes into the fog. Length is along Z so each strip is
-          a long tube parallel to the aisle. */}
+      {/* Portrait aisle ceiling: beams, bay lights and cable trays fill
+          the top third of the phone frame, which the rack rows leave
+          empty. See AisleCeiling for the parts. */}
       {variant === 'portrait' && (
         <group name="aisle-atmosphere">
-          {/* Overhead fluorescent strips, spaced ~2.34 m apart down the
-              aisle (−(i + 1)·AISLE_SPACING·0.9). Starts at z≈−2.34
-              (behind the second rack pair) so the camera doesn't see a
-              giant floating foreground slab at the top of the mobile frame.
-              Spans the corridor to the terminus wall; trailing strips fade into fog. */}
-          {Array.from({ length: isMobile ? 15 : 18 }).map((_, i) => (
-            <group key={`fluo-${i}`} position={[0, 6, -(i + 1) * AISLE_SPACING * 0.9]}>
-              {/* Recessed housing — a dark frame the bright panel sits
-                  inside, so the fixture reads as a 3D troffer instead of
-                  a flat glowing rectangle. */}
-              <mesh position={[0, 0.07, 0]}>
-                <boxGeometry args={[0.5, 0.16, 1.85]} />
-                <meshBasicMaterial color="#141a28" fog />
-              </mesh>
-              {/* Bright emissive panel — the lit face. */}
-              <mesh>
-                <boxGeometry args={[0.34, 0.05, 1.62]} />
-                <meshBasicMaterial color="#9fe6ff" toneMapped={false} fog />
-              </mesh>
-            </group>
-          ))}
+          <AisleCeiling
+            zStart={AISLE_Z_START}
+            spacing={AISLE_SPACING}
+            bays={AISLE_ORDER.length}
+            zEnd={AISLE_TERMINUS_Z}
+            glow={ceilGlowTex}
+          />
 
           {/* Glowing centre-line strip embedded in the aisle floor.
               Typical data-centre "walking lane" marker. Lays just
@@ -1648,20 +1629,22 @@ export function ServerRoom({
           roof a surface (as the floor plane does below) and fades into
           the terminus wall instead of showing black background. */}
       {variant === 'portrait' && (
-        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 6.25, 0]}>
+        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, CEIL_Y, 0]}>
           <planeGeometry args={[140, 140]} />
-          <meshBasicMaterial color="#0c1120" fog />
+          <meshBasicMaterial color="#0e1424" fog />
         </mesh>
       )}
+      {/* Ceiling tiles: four per bay, with section lines landing on the
+          beams so the grid and the steel share one rhythm. */}
       {variant === 'portrait' && (
         <Grid
-          position={[0, 6.2, 0]}
-          cellSize={1}
+          position={[0, CEIL_Y - 0.05, AISLE_Z_START + AISLE_SPACING / 2]}
+          cellSize={AISLE_SPACING / 4}
           cellThickness={0.5}
-          cellColor="#23283c"
-          sectionSize={4}
-          sectionThickness={0.9}
-          sectionColor="#363c58"
+          cellColor="#1a2033"
+          sectionSize={AISLE_SPACING}
+          sectionThickness={0.5}
+          sectionColor="#1a2033"
           fadeDistance={80}
           fadeStrength={1.1}
           infiniteGrid
