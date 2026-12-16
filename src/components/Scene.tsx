@@ -15,7 +15,7 @@ import {
 import type { ClickTarget } from '@/scene/clickResolver';
 import { useSceneVariant, type SceneVariant } from '@/scene/sceneVariant';
 import { isAutomatedEnvironment } from '@/utils/isAutomated';
-import { OrbitControls, PerspectiveCamera } from '@react-three/drei';
+import { OrbitControls, PerformanceMonitor, PerspectiveCamera } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { MathUtils, Vector3 } from 'three';
@@ -293,6 +293,9 @@ export function Scene({ active, onSelect }: SceneProps) {
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
   const isMobile = useIsMobile();
   const isAutomated = useMemo(() => isAutomatedEnvironment(), []);
+  // Phones render at up to 2x until PerformanceMonitor reports a sustained
+  // frame-rate drop, then fall back to 1x for the rest of the visit.
+  const [mobileDprMax, setMobileDprMax] = useState(2);
   const variant = useSceneVariant();
   const orbitTarget = variant === 'portrait' ? PORTRAIT_CAMERA_TARGET : DEFAULT_CAMERA_TARGET;
   const idleDelayMs = variant === 'portrait' ? IDLE_DELAY_PORTRAIT_MS : IDLE_DELAY_DESKTOP_MS;
@@ -413,10 +416,11 @@ export function Scene({ active, onSelect }: SceneProps) {
     <div className="scene-canvas-wrapper" style={{ width: '100%', height: '100%' }}>
       <Canvas
         frameloop={isAutomated || sceneAsleep ? 'demand' : 'always'}
-        // Cap DPR so we don't shade 9x more pixels on a phone. Big perf
-        // win on high-DPI screens where 1.5x and 2x already look great.
-        // DPR cap: Mobile gets 1.0; Desktop gets [1, 1.5] for crispness without fillrate penalties.
-        dpr={isMobile || isAutomated ? 1 : [1, 1.5]}
+        // Cap DPR so we don't shade 9x more pixels on a 3x phone. A fixed
+        // 1x on mobile upscaled the scene and read as blurry next to the
+        // crisp HTML, so phones get up to 2x and drop to 1x only if the
+        // frame rate can't hold. Desktop stays at [1, 1.5].
+        dpr={isAutomated ? 1 : isMobile ? [1, mobileDprMax] : [1, 1.5]}
         // No mesh in this scene actually casts shadows — disable so the
         // shadow-map render pass + texture allocation are skipped.
         shadows={false}
@@ -439,6 +443,9 @@ export function Scene({ active, onSelect }: SceneProps) {
       >
         <ResponsiveCamera variant={variant} />
         <Suspense fallback={null}>
+          {/* Inside Suspense so it starts sampling after the models load;
+              load-time hitches shouldn't count against the phone. */}
+          {isMobile && !isAutomated && <PerformanceMonitor onDecline={() => setMobileDprMax(1)} />}
           <ServerRoom
             onAnchorsReady={setAnchors}
             onSelect={onSelect}
