@@ -59,6 +59,8 @@ code { font-family: var(--mono); font-size: 0.85em; }
 
 .logo { display: inline-flex; width: 18px; height: 18px; flex: none; }
 .logo svg { width: 100%; height: 100%; }
+.django-logo { display: inline-flex; align-items: center; background: #fff; border-radius: 3px; padding: 2px; }
+.summary__table tbody th .django-logo { margin-right: 10px; }
 
 .count { font-family: var(--mono); font-size: 0.88em; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
 .count--short { color: var(--short); }

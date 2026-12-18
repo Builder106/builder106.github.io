@@ -44,7 +44,7 @@ REPOS = [
     ("gltf", "glTF-Blender-IO", "github", "KhronosGroup/glTF-Blender-IO", "#87C540", "gltf-blender-io.svg", 3),
     ("blender", "blender/blender", "gitea", "blender/blender", "#E87D0D", "blender.svg", 3),
     ("cpython", "python/cpython", "github", "python/cpython", "#3776AB", "cpython.svg", 3),
-    ("django", "django/django", "github", "django/django", "#092E20", None, 3),
+    ("django", "django/django", "github", "django/django", "#092E20", "django.svg", 3),
     ("neovim", "neovim/neovim", "github", "neovim/neovim", "#57A143", "neovim.svg", 3),
     ("glaxnimate", "KDE Glaxnimate", "invent", "graphics/glaxnimate", "#3250B0", "glaxnimate.svg", 1),
     ("gitlab-cli", "gitlab-org/cli", "gitlab", "gitlab-org/cli", "#FC6D26", "gitlab.svg", 1),
@@ -498,8 +498,11 @@ def account_mark(repo: dict, cls: str) -> str:
     if not body:
         return ""
     fill_attr = f' fill="{fill}"' if fill else ""
-    return (f'<span class="{cls}" aria-hidden="true">'
+    mark = (f'<span class="{cls}" aria-hidden="true">'
             f'<svg viewBox="{view_box}"{fill_attr} xmlns="http://www.w3.org/2000/svg">{body}</svg></span>')
+    if repo["key"] == "django":
+        return f'<a class="django-logo" href="https://www.djangoproject.com/" aria-label="Django website">{mark}</a>'
+    return mark
 
 
 HOSTS = {"github": "GitHub", "gitea": "projects.blender.org", "gitlab": "GitLab", "invent": "KDE Invent"}
@@ -507,6 +510,7 @@ HOSTS = {"github": "GitHub", "gitea": "projects.blender.org", "gitlab": "GitLab"
 
 def account_block(repo: dict, target: int) -> str:
     pause_notice = ""
+    host_label = "Trac and GitHub" if repo["key"] == "django" else HOSTS.get(repo["host"], repo["host"])
     stale_notice = '<p class="pause">KDE Invent unavailable; showing last saved results.</p>' if repo.get("stale") else ""
     if repo.get("trac_stale"):
         stale_notice += '<p class="pause">Django Trac unavailable; showing saved tickets.</p>'
@@ -519,7 +523,7 @@ def account_block(repo: dict, target: int) -> str:
     return (f'''
       <section class="project" id="{repo['key']}">
         <h3 class="project__name">{account_mark(repo, "logo")}{repo['name']}
-          <span class="project__host">on {HOSTS.get(repo["host"], repo["host"])}</span></h3>
+          <span class="project__host">on {host_label}</span></h3>
         {pause_notice}{stale_notice}
         <div class="project__cols">
           {account_column(repo['issues'], target, issue_label)}
@@ -532,7 +536,12 @@ def account_block(repo: dict, target: int) -> str:
 def summary_row(repo: dict, target: int) -> str:
     ai, ap = active_count(repo["issues"]), active_count(repo["prs"])
     stale = " (saved results)" if repo.get("stale") else ""
-    return (f'<tr><th scope="row"><a href="#{repo["key"]}">{account_mark(repo, "logo")}{repo["name"]}{stale}</a></th>'
+    mark = account_mark(repo, "logo")
+    if repo["key"] == "django":
+        label = f'{mark}<a href="#django">{repo["name"]}{stale}</a>'
+    else:
+        label = f'<a href="#{repo["key"]}">{mark}{repo["name"]}{stale}</a>'
+    return (f'<tr><th scope="row">{label}</th>'
             f'<td>{count_label(ai, target)}</td><td>{count_label(ap, target)}</td>'
             f'<td>{len(repo.get("merged_prs", []))}</td></tr>')
 

@@ -7,6 +7,7 @@ Vendored (not hotlinked) so the page stays self-contained and doesn't depend on 
 | `gltf-blender-io.svg` | glTF | `#87C540` | [Simple Icons](https://simpleicons.org/) (CC0); color cross-checked against the official mark in [`KhronosGroup/glTF`](https://github.com/KhronosGroup/glTF/blob/main/specification/figures/glTF_RGB_June16.svg) (`#86C540`) |
 | `blender.svg` | Blender | `#E87D0D` | Simple Icons (CC0); color cross-checked against [blender.org's brand guidelines](https://www.blender.org/about/logo/) via independent citers |
 | `cpython.svg` | Python | `#3776AB` | Simple Icons (CC0) — the standard single-accent Python blue; the official two-tone`python.org`logo uses`#306998`/`#FFD43B` |
+| `django.svg` | Django | `#092E20` | [Simple Icons](https://simpleicons.org/) (CC0), with the [official Django color and logo standards](https://docs.djangoproject.com/community/logos/) |
 | `neovim.svg` | Neovim | `#57A143` | Official mark from [`neovim.io/logos/neovim-logos.zip`](https://neovim.io/logos/neovim-logos.zip) (`neovim-mark-flat.svg`), by Jason Long, [CC BY 3.0](http://creativecommons.org/licenses/by/3.0/) |
 | `fury.svg` | FURY | `#ffcc00` | Official [FURY documentation logo](https://github.com/fury-gl/fury/blob/master/docs/source/_static/images/logo.svg); yellow sampled from its SVG gradient. |
 | `glaxnimate.svg` | Glaxnimate | `#3250B0` | Official [Glaxnimate logo](https://invent.kde.org/graphics/glaxnimate/-/blob/master/data/logo/logo.svg), with editor metadata removed. |

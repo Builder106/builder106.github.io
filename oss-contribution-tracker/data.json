@@ -197,7 +197,7 @@
       "name": "django/django",
       "host": "github",
       "color": "#092E20",
-      "logo": null,
+      "logo": "django.svg",
       "target": 3,
       "issues": [
         {
