@@ -12,7 +12,9 @@ run it on a schedule.
 
 from __future__ import annotations
 
+import csv
 import datetime as _dt
+import io
 import json
 import os
 import pathlib
@@ -273,6 +275,38 @@ def invent_data(slug: str) -> tuple[list[dict], list[dict], list[dict], bool]:
                 cached.get("merged_prs", []), True)
 
 
+def django_trac_issues() -> tuple[list[dict], bool]:
+    params = urllib.parse.urlencode([
+        ("reporter", AUTHOR), ("status", "!closed"), ("format", "csv"),
+        ("col", "id"), ("col", "summary"), ("col", "status"), ("max", "0"),
+    ])
+    url = f"https://code.djangoproject.com/query?{params}"
+    try:
+        response = run(["curl", "-fsS", "--max-time", "20", "-A", "Mozilla/5.0", url])
+        reader = csv.DictReader(io.StringIO(response.lstrip("\ufeff")))
+        if reader.fieldnames != ["id", "Summary", "Status"]:
+            raise ValueError("Django Trac returned an invalid ticket list")
+        issues = []
+        for row in reader:
+            number = int(row["id"])
+            if not row["Summary"] or row["Status"] in ("", "closed"):
+                raise ValueError("Django Trac returned an invalid ticket")
+            issues.append({
+                "n": number,
+                "url": f"https://code.djangoproject.com/ticket/{number}",
+                "state": "open",
+                "title": row["Summary"],
+            })
+        return sorted(issues, key=lambda item: item["n"], reverse=True), False
+    except (OSError, subprocess.CalledProcessError, ValueError, KeyError, csv.Error):
+        snapshot = json.loads((ROOT / "data.json").read_text(encoding="utf-8"))
+        cached = next((repo for repo in snapshot["repos"] if repo["key"] == "django"), None)
+        if cached is None or "trac_issues" not in cached:
+            raise RuntimeError("Django Trac is unavailable and no saved ticket data exists")
+        print("Django Trac is unavailable; using saved ticket data", file=sys.stderr)
+        return cached["trac_issues"], True
+
+
 def collect() -> dict:
     """Build the data structure that drives the page."""
     # gh search wants alternating "--repo <slug>" flags; build that flat list.
@@ -325,6 +359,12 @@ def collect() -> dict:
         repo = {"key": key, "name": name, "host": host, "color": col,
                 "logo": logo, "target": target, "issues": issues, "prs": prs,
                 "merged_prs": merged_prs}
+        if key == "django":
+            trac_issues, trac_stale = django_trac_issues()
+            repo["trac_issues"] = trac_issues
+            repo["issues"] = trac_issues + issues
+            if trac_stale:
+                repo["trac_stale"] = True
         if stale:
             repo["stale"] = True
         repos.append(repo)
@@ -468,7 +508,9 @@ HOSTS = {"github": "GitHub", "gitea": "projects.blender.org", "gitlab": "GitLab"
 def account_block(repo: dict, target: int) -> str:
     pause_notice = ""
     stale_notice = '<p class="pause">KDE Invent unavailable; showing last saved results.</p>' if repo.get("stale") else ""
-    issue_label = "Invent issues" if repo["host"] == "invent" else "GitHub issues" if repo["key"] == "django" else "Issues"
+    if repo.get("trac_stale"):
+        stale_notice += '<p class="pause">Django Trac unavailable; showing saved tickets.</p>'
+    issue_label = "Invent issues" if repo["host"] == "invent" else "Issues"
     if "paused_until" in repo:
         from datetime import datetime
         pause_date = datetime.strptime(repo["paused_until"], "%Y-%m-%d")

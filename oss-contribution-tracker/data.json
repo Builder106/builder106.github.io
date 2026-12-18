@@ -199,9 +199,24 @@
       "color": "#092E20",
       "logo": null,
       "target": 3,
-      "issues": [],
+      "issues": [
+        {
+          "n": 37633,
+          "url": "https://code.djangoproject.com/ticket/37633",
+          "state": "open",
+          "title": "startproject leaves extracted template files behind after a destination conflict"
+        }
+      ],
       "prs": [],
-      "merged_prs": []
+      "merged_prs": [],
+      "trac_issues": [
+        {
+          "n": 37633,
+          "url": "https://code.djangoproject.com/ticket/37633",
+          "state": "open",
+          "title": "startproject leaves extracted template files behind after a destination conflict"
+        }
+      ]
     },
     {
       "key": "neovim",

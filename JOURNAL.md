@@ -5,6 +5,10 @@
 > Reverse-chronological; one paragraph max per entry.
 > Tags: #decision #pivot #incident #quote #feedback #milestone.
 
+## 2026-12-18: Include Django Trac tickets in the ledger #decision
+
+Django reports issues on Trac and reviews code on GitHub. The ledger now combines open Trac tickets reported by Builder106 with authored GitHub issues, while keeping GitHub pull requests in their existing column. If Trac is unavailable, it retains the last saved Trac tickets and marks them as saved. The initial snapshot includes ticket #37633.
+
 ## 2026-12-15: Keyboard tour of the room #decision
 
 A Tab probe in Chromium found four problems. After "contact", Tab walked into the hidden text mirror, whose links and summaries are focusable but invisible, so dozens of stops showed no focus at all. The 15 project buttons were 15 separate stops in front of the links and controls. The console on the desk had no keyboard route, since the project list held projects only. And the audio button swapped its outline for a faint border tint. Fixes: the mirror's links and summaries get `tabindex="-1"` at generation time (screen readers still reach them through their own link and heading navigation); the project list became one roving Tab stop with the console first, driven by arrow keys, Home and End (`useRovingFocus`, `RackNav`), and shows a hint line when focused; in a project card, left and right arrows page racks (the port keys are a roving stop of their own and keep the arrows when focused); in landscape, arrows orbit and zoom the room only while nothing is focused, so they never fight a control (`KeyboardOrbit`); HUD controls share one cyan focus ring. Single-letter shortcuts were left out on purpose: WCAG 2.1.4 would need a way to turn them off, and arrows inside a focused widget need none. `e2e/qa/keyboard.spec.ts` pins the exact Tab order (console list, github, linkedin, resume, audio, contact), that every stop is visible with a ring, and the open, page and Escape-returns-focus loop.
