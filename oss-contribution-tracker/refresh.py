@@ -42,6 +42,7 @@ REPOS = [
     ("gltf", "glTF-Blender-IO", "github", "KhronosGroup/glTF-Blender-IO", "#87C540", "gltf-blender-io.svg", 3),
     ("blender", "blender/blender", "gitea", "blender/blender", "#E87D0D", "blender.svg", 3),
     ("cpython", "python/cpython", "github", "python/cpython", "#3776AB", "cpython.svg", 3),
+    ("django", "django/django", "github", "django/django", "#092E20", None, 3),
     ("neovim", "neovim/neovim", "github", "neovim/neovim", "#57A143", "neovim.svg", 3),
     ("glaxnimate", "KDE Glaxnimate", "invent", "graphics/glaxnimate", "#3250B0", "glaxnimate.svg", 1),
     ("gitlab-cli", "gitlab-org/cli", "gitlab", "gitlab-org/cli", "#FC6D26", "gitlab.svg", 1),
@@ -467,7 +468,7 @@ HOSTS = {"github": "GitHub", "gitea": "projects.blender.org", "gitlab": "GitLab"
 def account_block(repo: dict, target: int) -> str:
     pause_notice = ""
     stale_notice = '<p class="pause">KDE Invent unavailable; showing last saved results.</p>' if repo.get("stale") else ""
-    issue_label = "Invent issues" if repo["host"] == "invent" else "Issues"
+    issue_label = "Invent issues" if repo["host"] == "invent" else "GitHub issues" if repo["key"] == "django" else "Issues"
     if "paused_until" in repo:
         from datetime import datetime
         pause_date = datetime.strptime(repo["paused_until"], "%Y-%m-%d")

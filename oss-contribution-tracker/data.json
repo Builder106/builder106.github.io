@@ -193,6 +193,17 @@
       ]
     },
     {
+      "key": "django",
+      "name": "django/django",
+      "host": "github",
+      "color": "#092E20",
+      "logo": null,
+      "target": 3,
+      "issues": [],
+      "prs": [],
+      "merged_prs": []
+    },
+    {
       "key": "neovim",
       "name": "neovim/neovim",
       "host": "github",
