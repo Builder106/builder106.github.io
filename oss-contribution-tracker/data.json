@@ -1,6 +1,6 @@
 {
-  "as_of": "2026-12-03",
-  "week_start": "2026-11-30",
+  "as_of": "2026-12-23",
+  "week_start": "2026-12-21",
   "author": "Builder106",
   "repos": [
     {
@@ -31,6 +31,12 @@
         }
       ],
       "prs": [
+        {
+          "n": 2831,
+          "url": "https://github.com/KhronosGroup/glTF-Blender-IO/pull/2831",
+          "state": "open",
+          "title": "Allow removing actions from the export filter"
+        },
         {
           "n": 2790,
           "url": "https://github.com/KhronosGroup/glTF-Blender-IO/pull/2790",
@@ -84,45 +90,46 @@
       "target": 3,
       "issues": [
         {
+          "n": 168525,
+          "url": "https://projects.blender.org/blender/blender/issues/168525",
+          "state": "open",
+          "title": "glTF export writes invalid animation pointers for custom properties containing `/` or `~`"
+        },
+        {
           "n": 161441,
           "url": "https://projects.blender.org/blender/blender/issues/161441",
           "state": "open",
           "title": "make_single_user silently fails to make data/animation local for Library Overridden objects"
-        },
-        {
-          "n": 161272,
-          "url": "https://projects.blender.org/blender/blender/issues/161272",
-          "state": "open",
-          "title": "Vertex Groups on Library Overridden Grease Pencil objects aren't saved (same root cause as #127683)"
-        },
-        {
-          "n": 161270,
-          "url": "https://projects.blender.org/blender/blender/issues/161270",
-          "state": "open",
-          "title": "Vertex Groups on Library Overridden lattice objects aren't saved (same root cause as #127683)"
         }
       ],
       "prs": [
+        {
+          "n": 168483,
+          "url": "https://projects.blender.org/blender/blender/pulls/168483",
+          "state": "open",
+          "title": "Fix #165006: Non-deterministic subdivision UV coordinates"
+        },
         {
           "n": 166366,
           "url": "https://projects.blender.org/blender/blender/pulls/166366",
           "state": "open",
           "title": "fix(obj): export packed image textures"
-        },
-        {
-          "n": 161146,
-          "url": "https://projects.blender.org/blender/blender/pulls/161146",
-          "state": "open",
-          "title": "Fix #127683: Vertex groups lost when parenting to armature with linked data"
         }
       ],
       "merged_prs": [
+        {
+          "n": 161146,
+          "url": "https://projects.blender.org/blender/blender/pulls/161146",
+          "state": "merged",
+          "title": "Fix #127683: Vertex groups lost when parenting to armature with linked data",
+          "date": ""
+        },
         {
           "n": 160429,
           "url": "https://projects.blender.org/blender/blender/pulls/160429",
           "state": "merged",
           "title": "Fix #146649: Object.to_mesh() ignores object-linked materials",
-          "date": "2026-12-03T14:41:53Z"
+          "date": ""
         },
         {
           "n": 160359,
@@ -142,19 +149,31 @@
       "target": 3,
       "issues": [
         {
+          "n": 164431,
+          "url": "https://github.com/python/cpython/issues/164431",
+          "state": "open",
+          "title": "argparse: `--help` crashes after `add_parser()` rejects an invalid help string"
+        },
+        {
           "n": 153769,
           "url": "https://github.com/python/cpython/issues/153769",
           "state": "open",
-          "title": "`ipaddress`: `subnet_of()` and `supernet_of()` raise confusing `TypeError` wrapping an `AttributeError` when passed an Address object"
+          "title": "`ipaddress`: Clarify the `TypeError` when an address is passed to `subnet_of()` or `supernet_of()`"
         },
         {
           "n": 151769,
           "url": "https://github.com/python/cpython/issues/151769",
           "state": "open",
-          "title": "IPv6Address ordering is scope-id-blind, breaking trichotomy and making sorted()/min()/max() non-deterministic for scoped addresses"
+          "title": "IPv6Address ordering is inconsistent for addresses with different scope IDs"
         }
       ],
       "prs": [
+        {
+          "n": 164249,
+          "url": "https://github.com/python/cpython/pull/164249",
+          "state": "open",
+          "title": "gh-132717: Clarify argparse list defaults"
+        },
         {
           "n": 151811,
           "url": "https://github.com/python/cpython/pull/151811",
@@ -207,7 +226,14 @@
           "title": "startproject leaves extracted template files behind after a destination conflict"
         }
       ],
-      "prs": [],
+      "prs": [
+        {
+          "n": 22518,
+          "url": "https://github.com/django/django/pull/22518",
+          "state": "open",
+          "title": "Fixed #35485 -- Added how-to guide for custom project and app templates."
+        }
+      ],
       "merged_prs": [],
       "trac_issues": [
         {
@@ -225,8 +251,45 @@
       "color": "#57A143",
       "logo": "neovim.svg",
       "target": 3,
-      "issues": [],
+      "issues": [
+        {
+          "n": 40822,
+          "url": "https://github.com/neovim/neovim/issues/40822",
+          "state": "open",
+          "title": "RPC: Support NVIM_TCP_TOKEN_FILE handshake in official clients"
+        },
+        {
+          "n": 40821,
+          "url": "https://github.com/neovim/neovim/issues/40821",
+          "state": "open",
+          "title": "RPC: TCP Channel Authentication State Machine & RPC Enforcement"
+        },
+        {
+          "n": 40820,
+          "url": "https://github.com/neovim/neovim/issues/40820",
+          "state": "open",
+          "title": "RPC: TCP Authentication Token Generation & Secure Storage"
+        }
+      ],
       "prs": [],
+      "merged_prs": []
+    },
+    {
+      "key": "flutter",
+      "name": "flutter/flutter",
+      "host": "github",
+      "color": "#02569B",
+      "logo": "flutter.svg",
+      "target": 1,
+      "issues": [],
+      "prs": [
+        {
+          "n": 199257,
+          "url": "https://github.com/flutter/flutter/pull/199257",
+          "state": "open",
+          "title": "[flutter_tools] Find host app files in renamed Xcode projects"
+        }
+      ],
       "merged_prs": []
     },
     {
@@ -316,7 +379,14 @@
       "logo": "gitlab.svg",
       "target": 1,
       "issues": [],
-      "prs": [],
+      "prs": [
+        {
+          "n": 281381,
+          "url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/281381",
+          "state": "open",
+          "title": "Explain null input errors in pipeline schedules"
+        }
+      ],
       "merged_prs": [
         {
           "n": 241671,
@@ -341,13 +411,20 @@
       "color": "#FC6D26",
       "logo": "gitlab.svg",
       "target": 1,
-      "issues": [],
+      "issues": [
+        {
+          "n": 40848,
+          "url": "https://gitlab.com/gitlab-org/gitlab-runner/-/work_items/40848",
+          "state": "open",
+          "title": "gitlab-runner list exits 0 when it cannot read the config"
+        }
+      ],
       "prs": [
         {
           "n": 6969,
           "url": "https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/6969",
           "state": "open",
-          "title": "Draft: Support multiple builds per Docker Machine"
+          "title": "Support multiple builds per Docker Machine"
         }
       ],
       "merged_prs": []
@@ -378,17 +455,29 @@
         "date": "2026-11-01"
       }
     ],
-    "neovim/neovim": []
+    "django/django": [],
+    "neovim/neovim": [],
+    "flutter/flutter": [
+      {
+        "url": "https://github.com/flutter/flutter/issues/193817",
+        "title": "[Google3 Bug]: [A11y][Android] TalkBack announces \"Double tap to activate\" on already-selected TabBar / NavigationBar tab",
+        "date": "2026-12-23"
+      }
+    ]
   },
   "gh_reviews": {
     "KhronosGroup/glTF-Blender-IO": [],
     "python/cpython": [],
-    "neovim/neovim": []
+    "django/django": [],
+    "neovim/neovim": [],
+    "flutter/flutter": []
   },
   "gh_discussions": {
     "KhronosGroup/glTF-Blender-IO": [],
     "python/cpython": [],
-    "neovim/neovim": []
+    "django/django": [],
+    "neovim/neovim": [],
+    "flutter/flutter": []
   },
   "discourse": {
     "cpython": null
@@ -410,6 +499,14 @@
       "state": "open",
       "title": "Add navigation menus query ability",
       "date": "2026-11-22"
+    },
+    {
+      "repo": "fury-gl/fury",
+      "n": 1381,
+      "url": "https://github.com/fury-gl/fury/pull/1381",
+      "state": "merged",
+      "title": "fix(motion): distinguish paused from stopped",
+      "date": "2026-10-25"
     },
     {
       "repo": "SankofaForge/agent-infrastructure",
@@ -473,14 +570,6 @@
       "url": "https://github.com/SankofaForge/design-inspiration-mcp-server/pull/30",
       "state": "merged",
       "title": "Cover dry-run branches in design preparation",
-      "date": "2026-10-03"
-    },
-    {
-      "repo": "SankofaForge/agent-infrastructure",
-      "n": 41,
-      "url": "https://github.com/SankofaForge/agent-infrastructure/pull/41",
-      "state": "merged",
-      "title": "Fix Gemini Vision bridge formatting",
       "date": "2026-10-03"
     }
   ]
