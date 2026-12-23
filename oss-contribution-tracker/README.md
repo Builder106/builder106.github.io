@@ -31,9 +31,9 @@ The page displays authored issues and pull requests. The snapshot also keeps
 supplementary activity for monitoring.
 
 Target repos: `KhronosGroup/glTF-Blender-IO`, `blender/blender` (Gitea),
-`python/cpython`, `django/django`, `neovim/neovim`, `flutter/flutter`, and KDE
-Glaxnimate, along with the listed GitLab projects. The target is three issues
-and three PRs for the first five projects and one of each for Flutter, KDE
+`python/cpython`, `django/django`, `neovim/neovim`, `flutter/flutter`, `meta/zstd`, and
+KDE Glaxnimate, along with the listed GitLab projects. The target is three issues
+and three PRs for the first five projects and one of each for Flutter, zstd, KDE
 Glaxnimate, and the GitLab projects. KDE's Bugzilla reports are not included in the Invent issue count.
 Open items are tracked against the active contribution targets. Merged pull
 requests are collected and shown separately as completed work; closed,

@@ -155,12 +155,6 @@
           "title": "argparse: `--help` crashes after `add_parser()` rejects an invalid help string"
         },
         {
-          "n": 153769,
-          "url": "https://github.com/python/cpython/issues/153769",
-          "state": "open",
-          "title": "`ipaddress`: Clarify the `TypeError` when an address is passed to `subnet_of()` or `supernet_of()`"
-        },
-        {
           "n": 151769,
           "url": "https://github.com/python/cpython/issues/151769",
           "state": "open",
@@ -281,13 +275,38 @@
       "color": "#02569B",
       "logo": "flutter.svg",
       "target": 1,
-      "issues": [],
+      "issues": [
+        {
+          "n": 199267,
+          "url": "https://github.com/flutter/flutter/issues/199267",
+          "state": "open",
+          "title": "StarBorder throws an assertion when animated with a curve that overshoots, like Curves.easeOutBack"
+        }
+      ],
       "prs": [
         {
           "n": 199257,
           "url": "https://github.com/flutter/flutter/pull/199257",
           "state": "open",
           "title": "[flutter_tools] Find host app files in renamed Xcode projects"
+        }
+      ],
+      "merged_prs": []
+    },
+    {
+      "key": "zstd",
+      "name": "meta/zstd",
+      "host": "github",
+      "color": "#00E5E6",
+      "logo": "zstd.svg",
+      "target": 1,
+      "issues": [],
+      "prs": [
+        {
+          "n": 5236,
+          "url": "https://github.com/meta/zstd/pull/5236",
+          "state": "open",
+          "title": "compress: check pledged size before compressing"
         }
       ],
       "merged_prs": []
@@ -463,21 +482,24 @@
         "title": "[Google3 Bug]: [A11y][Android] TalkBack announces \"Double tap to activate\" on already-selected TabBar / NavigationBar tab",
         "date": "2026-12-23"
       }
-    ]
+    ],
+    "meta/zstd": []
   },
   "gh_reviews": {
     "KhronosGroup/glTF-Blender-IO": [],
     "python/cpython": [],
     "django/django": [],
     "neovim/neovim": [],
-    "flutter/flutter": []
+    "flutter/flutter": [],
+    "meta/zstd": []
   },
   "gh_discussions": {
     "KhronosGroup/glTF-Blender-IO": [],
     "python/cpython": [],
     "django/django": [],
     "neovim/neovim": [],
-    "flutter/flutter": []
+    "flutter/flutter": [],
+    "meta/zstd": []
   },
   "discourse": {
     "cpython": null
@@ -525,30 +547,6 @@
       "date": "2026-10-11"
     },
     {
-      "repo": "SankofaForge/browser-use-capture-mcp-server",
-      "n": 10,
-      "url": "https://github.com/SankofaForge/browser-use-capture-mcp-server/pull/10",
-      "state": "merged",
-      "title": "refactor(capture)!: remove capture manifest",
-      "date": "2026-10-09"
-    },
-    {
-      "repo": "SankofaForge/browser-use-capture-mcp-server",
-      "n": 9,
-      "url": "https://github.com/SankofaForge/browser-use-capture-mcp-server/pull/9",
-      "state": "merged",
-      "title": "fix(capture): prevent blank-tab overlay and pierce shadow roots",
-      "date": "2026-10-06"
-    },
-    {
-      "repo": "SankofaForge/browser-use-capture-mcp-server",
-      "n": 8,
-      "url": "https://github.com/SankofaForge/browser-use-capture-mcp-server/pull/8",
-      "state": "merged",
-      "title": "fix: await the browser mouse before scrolling",
-      "date": "2026-10-04"
-    },
-    {
       "repo": "SankofaForge/glaxnimate-mcp-server",
       "n": 7,
       "url": "https://github.com/SankofaForge/glaxnimate-mcp-server/pull/7",
@@ -570,6 +568,30 @@
       "url": "https://github.com/SankofaForge/design-inspiration-mcp-server/pull/30",
       "state": "merged",
       "title": "Cover dry-run branches in design preparation",
+      "date": "2026-10-03"
+    },
+    {
+      "repo": "SankofaForge/agent-infrastructure",
+      "n": 41,
+      "url": "https://github.com/SankofaForge/agent-infrastructure/pull/41",
+      "state": "merged",
+      "title": "Fix Gemini Vision bridge formatting",
+      "date": "2026-10-03"
+    },
+    {
+      "repo": "SankofaForge/glaxnimate-mcp-server",
+      "n": 5,
+      "url": "https://github.com/SankofaForge/glaxnimate-mcp-server/pull/5",
+      "state": "merged",
+      "title": "feat(svg): mark animation previews",
+      "date": "2026-10-03"
+    },
+    {
+      "repo": "SankofaForge/design-inspiration-mcp-server",
+      "n": 29,
+      "url": "https://github.com/SankofaForge/design-inspiration-mcp-server/pull/29",
+      "state": "merged",
+      "title": "feat(design): preview reference requests",
       "date": "2026-10-03"
     }
   ]
