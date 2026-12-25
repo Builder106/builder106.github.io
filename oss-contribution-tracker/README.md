@@ -20,8 +20,10 @@ The refresh script collects two types of contribution data:
   touches GitHub can surface. Pulled live from GitHub with `gh` and from
   Blender's Gitea instance and KDE Invent through their public REST APIs.
   KDE Invent uses the `buildercontrib` account. Glaxnimate bugs come from KDE
-  Bugzilla, matched by numeric account ID. If either is unavailable, the page
-  marks its last saved results as such.
+  Bugzilla, matched by numeric account ID. If Bugzilla is unavailable, the page
+  marks its last saved results as such. KDE Invent refuses requests from GitHub's
+  runners, so `sync_invent.py` runs daily on another machine and commits
+  `invent.json` when something changes. The page shows the date of that change.
 
 - **○ Self-logged.** Bug triage, patch review, module-meeting attendance, and
 
@@ -83,6 +85,8 @@ The next `refresh.py` run rolls it into the ○ counters.
 | File | Role |
 | ------ | ------ |
 | `refresh.py` | Queries data, tallies the log, writes`../public/oss-contribution-tracker/index.html`+`data.json` |
+| `sync_invent.py` | Fetches KDE Invent and commits `invent.json` to `main` when it changes |
+| `invent.json` | Saved KDE Invent issues and merge requests |
 | `template.html` | Page skeleton with injection markers |
 | `style.css` | Inlined into the generated page |
 | `CONTRIBUTIONS_LOG.md` | Source of the self-logged ○ rows |

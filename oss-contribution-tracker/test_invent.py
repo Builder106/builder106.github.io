@@ -14,33 +14,30 @@ refresh = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(refresh)
 
 
-class TestInventFallback(unittest.TestCase):
-    def test_unavailable_invent_keeps_saved_results_and_marks_them(self):
+class TestInventData(unittest.TestCase):
+    def setUp(self):
         snapshot = json.loads((ROOT / "data.json").read_text(encoding="utf-8"))
-        saved = next(repo for repo in snapshot["repos"] if repo["key"] == "glaxnimate")
-        with mock.patch.object(refresh, "invent_items", side_effect=subprocess.CalledProcessError(22, "curl")):
-            with contextlib.redirect_stderr(io.StringIO()):
-                issues, prs, merged_prs, stale = refresh.invent_data("graphics/glaxnimate")
-        self.assertEqual(issues, [i for i in saved["issues"] if i not in saved["bugzilla_issues"]])
-        self.assertEqual(prs, saved["prs"])
-        self.assertEqual(merged_prs, saved.get("merged_prs", []))
-        self.assertTrue(stale)
+        self.repos = {repo["key"]: repo for repo in snapshot["repos"]}
 
-        saved["stale"] = True
-        html = refresh.build_html(snapshot)
-        self.assertIn("KDE Invent unavailable; showing last saved results.", html)
-        self.assertIn("KDE Glaxnimate (saved results)", html)
-        self.assertIn("https://invent.kde.org/graphics/glaxnimate/-/merge_requests/118", html)
+    def test_page_shows_when_invent_data_was_last_updated(self):
+        repo = {**self.repos["glaxnimate"], "invent_updated": refresh.invent_data()["updated"]}
+        html = refresh.account_block(repo, repo["target"])
+        self.assertRegex(html, r"KDE Invent data last updated on [A-Z][a-z]+ \d+, \d{4}\.")
+        self.assertNotIn("unavailable", html)
+
+    def test_stale_notice_names_the_host_that_failed(self):
+        repo = {**self.repos["blender"], "stale": True}
+        html = refresh.account_block(repo, repo["target"])
+        self.assertIn("projects.blender.org unavailable; showing last saved results.", html)
 
 
 class TestFailureReason(unittest.TestCase):
     def test_curl_error_reaches_the_log(self):
         error = subprocess.CalledProcessError(22, "curl", stderr="curl: (22) error: 403\n")
-        for fetch in (lambda: refresh.invent_data("graphics/glaxnimate"), refresh.kde_bugzilla_issues):
-            log = io.StringIO()
-            with mock.patch.object(refresh, "run", side_effect=error), contextlib.redirect_stderr(log):
-                fetch()
-            self.assertIn("(curl: (22) error: 403)", log.getvalue())
+        log = io.StringIO()
+        with mock.patch.object(refresh, "run", side_effect=error), contextlib.redirect_stderr(log):
+            refresh.kde_bugzilla_issues()
+        self.assertIn("(curl: (22) error: 403)", log.getvalue())
 
 
 class TestBugzilla(unittest.TestCase):

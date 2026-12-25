@@ -274,20 +274,9 @@ def invent_items(slug: str, kind: str, state: str = "opened") -> list[dict]:
     return result
 
 
-def invent_data(slug: str) -> tuple[list[dict], list[dict], list[dict], bool]:
-    try:
-        return (invent_items(slug, "issues"), invent_items(slug, "merge_requests"),
-                invent_items(slug, "merge_requests", "merged"), False)
-    except (OSError, subprocess.CalledProcessError, json.JSONDecodeError, ValueError, KeyError) as error:
-        snapshot = json.loads((ROOT / "data.json").read_text(encoding="utf-8"))
-        cached = next((repo for repo in snapshot["repos"] if repo["key"] == "glaxnimate"), None)
-        if cached is None:
-            raise RuntimeError("KDE Invent is unavailable and no saved Glaxnimate data exists")
-        print(f"KDE Invent is unavailable; using saved Glaxnimate data ({failure_reason(error)})", file=sys.stderr)
-        return ([i for i in cached["issues"]
-                 if i["state"] == "open" and i not in cached.get("bugzilla_issues", [])],
-                [i for i in cached["prs"] if i["state"] == "open"],
-                cached.get("merged_prs", []), True)
+def invent_data() -> dict:
+    """Saved by sync_invent.py, because KDE Invent answers GitHub's runners with 403."""
+    return json.loads((ROOT / "invent.json").read_text(encoding="utf-8"))
 
 
 def kde_bugzilla_issues() -> tuple[list[dict], bool]:
@@ -393,7 +382,8 @@ def collect() -> dict:
                           for i in gitlab_items(slug, "merge_requests", "merged")
                           if i["state"] == "merged"]
         elif host == "invent":
-            issues, prs, merged_prs, stale = invent_data(slug)
+            invent = invent_data()
+            issues, prs, merged_prs = invent["issues"], invent["prs"], invent["merged_prs"]
         repo = {"key": key, "name": name, "host": host, "color": col,
                 "logo": logo, "target": target, "issues": issues, "prs": prs,
                 "merged_prs": merged_prs}
@@ -406,6 +396,7 @@ def collect() -> dict:
         if key == "glaxnimate":
             bugs, bugzilla_stale = kde_bugzilla_issues()
             repo["bugzilla_issues"] = bugs
+            repo["invent_updated"] = invent["updated"]
             repo["issues"] = bugs + issues
             if bugzilla_stale:
                 repo["bugzilla_stale"] = True
@@ -555,7 +546,10 @@ HOSTS = {"github": "GitHub", "gitea": "projects.blender.org", "gitlab": "GitLab"
 def account_block(repo: dict, target: int) -> str:
     pause_notice = ""
     host_label = "Trac and GitHub" if repo["key"] == "django" else HOSTS.get(repo["host"], repo["host"])
-    stale_notice = '<p class="pause">KDE Invent unavailable; showing last saved results.</p>' if repo.get("stale") else ""
+    stale_notice = f'<p class="pause">{host_label} unavailable; showing last saved results.</p>' if repo.get("stale") else ""
+    if "invent_updated" in repo:
+        updated = _dt.date.fromisoformat(repo["invent_updated"])
+        stale_notice += f'<p class="pause">KDE Invent data last updated on {updated.strftime("%B %-d, %Y")}.</p>'
     if repo.get("trac_stale"):
         stale_notice += '<p class="pause">Django Trac unavailable; showing saved tickets.</p>'
     if repo.get("bugzilla_stale"):

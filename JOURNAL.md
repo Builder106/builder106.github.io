@@ -3,6 +3,12 @@
 > random notes on decisions, pivots, bugs, and whatever else is worth remembering later.
 > newest stuff at the top.
 
+## 2026-12-24: moved the KDE Invent fetch out of the deploy job #decision
+
+KDE Invent started answering GitHub's runners with a 403 around dec 22, so the ledger kept showing an "unavailable" notice. now `sync_invent.py` runs once a day somewhere KDE does accept, and commits `invent.json` only when something changed. the commit goes through GitHub's API so it gets signed and no checkout is touched.
+
+the date on the page is the last *change*, not the last check. Bugzilla still loads live, it had just timed out once.
+
 ## 2026-12-24: pulled KDE Bugzilla reports into the OSS ledger #decision
 
 Glaxnimate takes bugs on bugs.kde.org, not Invent, so my three SVG export reports never showed up. the ledger now reads open Glaxnimate bugs from Bugzilla and keeps mine by numeric account id, since Bugzilla logins are email addresses and that has no business in a public repo. same saved-data fallback as Trac.
