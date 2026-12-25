@@ -1,0 +1,34 @@
+{
+  "updated": "2026-12-25",
+  "issues": [],
+  "prs": [
+    {
+      "n": 119,
+      "url": "https://invent.kde.org/graphics/glaxnimate/-/merge_requests/119",
+      "state": "open",
+      "title": "Preserve easing when joining static properties"
+    },
+    {
+      "n": 118,
+      "url": "https://invent.kde.org/graphics/glaxnimate/-/merge_requests/118",
+      "state": "open",
+      "title": "Fix out-of-bounds access in Python method calls"
+    }
+  ],
+  "merged_prs": [
+    {
+      "n": 121,
+      "url": "https://invent.kde.org/graphics/glaxnimate/-/merge_requests/121",
+      "state": "merged",
+      "title": "Pin noto-emoji clone to release tag v2.051 for Android builds",
+      "date": "2026-11-17T10:59:44.935Z"
+    },
+    {
+      "n": 120,
+      "url": "https://invent.kde.org/graphics/glaxnimate/-/merge_requests/120",
+      "state": "merged",
+      "title": "Export animated repeater opacity to SVG",
+      "date": "2026-11-17T11:32:14.872Z"
+    }
+  ]
+}
