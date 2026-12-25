@@ -3,6 +3,10 @@
 > random notes on decisions, pivots, bugs, and whatever else is worth remembering later.
 > newest stuff at the top.
 
+## 2026-12-24: pulled KDE Bugzilla reports into the OSS ledger #decision
+
+Glaxnimate takes bugs on bugs.kde.org, not Invent, so my three SVG export reports never showed up. the ledger now reads open Glaxnimate bugs from Bugzilla and keeps mine by numeric account id, since Bugzilla logins are email addresses and that has no business in a public repo. same saved-data fallback as Trac.
+
 ## 2026-12-18: added Django Trac tickets to the OSS ledger #decision
 
 Django tracks issues on Trac instead of GitHub, so the ledger now combines open Trac tickets reported by `Builder106` with authored GitHub issues (keeping PRs in their own column, and falling back to saved Trac tickets if Trac is down, starting with `#37633`).

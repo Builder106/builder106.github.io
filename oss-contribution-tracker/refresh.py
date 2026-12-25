@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Regenerate index.html from live contribution data.
 
-Pulls authored issues/PRs from GitHub (via `gh`), GitLab, KDE Invent, and Blender's Gitea
-instance (via the public REST API), counts non-PR triage/review touches that
+Pulls authored issues/PRs from GitHub (via `gh`), GitLab, KDE Invent and Bugzilla, and
+Blender's Gitea instance (via the public REST API), counts non-PR triage/review touches that
 GitHub can surface, tallies the manual rows in CONTRIBUTIONS_LOG.md, and writes
 a static, self-contained index.html.
 
@@ -24,6 +24,8 @@ import sys
 import urllib.parse
 
 AUTHOR = "Builder106"
+# Bugzilla names accounts by email address; match on the public account id instead.
+KDE_BUGZILLA_ID = 286500
 ROOT = pathlib.Path(__file__).resolve().parent
 LOG = ROOT / "CONTRIBUTIONS_LOG.md"
 LOGOS = ROOT / "assets" / "logos"
@@ -272,9 +274,33 @@ def invent_data(slug: str) -> tuple[list[dict], list[dict], list[dict], bool]:
         if cached is None:
             raise RuntimeError("KDE Invent is unavailable and no saved Glaxnimate data exists")
         print("KDE Invent is unavailable; using saved Glaxnimate data", file=sys.stderr)
-        return ([i for i in cached["issues"] if i["state"] == "open"],
+        return ([i for i in cached["issues"]
+                 if i["state"] == "open" and i not in cached.get("bugzilla_issues", [])],
                 [i for i in cached["prs"] if i["state"] == "open"],
                 cached.get("merged_prs", []), True)
+
+
+def kde_bugzilla_issues() -> tuple[list[dict], bool]:
+    """Open Glaxnimate reports; KDE takes bug reports on Bugzilla, not Invent."""
+    params = urllib.parse.urlencode({
+        "product": "glaxnimate", "resolution": "---", "limit": "0",
+        "include_fields": "id,summary,creator,creator_detail",
+    })
+    url = f"https://bugs.kde.org/rest/bug?{params}"
+    try:
+        bugs = json.loads(run(["curl", "-fsS", "--max-time", "20", url]))["bugs"]
+        issues = [{"n": b["id"],
+                   "url": f"https://bugs.kde.org/show_bug.cgi?id={b['id']}",
+                   "state": "open", "title": b["summary"]}
+                  for b in bugs if b["creator_detail"]["id"] == KDE_BUGZILLA_ID]
+        return sorted(issues, key=lambda item: item["n"], reverse=True), False
+    except (OSError, subprocess.CalledProcessError, ValueError, KeyError, TypeError):
+        snapshot = json.loads((ROOT / "data.json").read_text(encoding="utf-8"))
+        cached = next((repo for repo in snapshot["repos"] if repo["key"] == "glaxnimate"), None)
+        if cached is None or "bugzilla_issues" not in cached:
+            raise RuntimeError("KDE Bugzilla is unavailable and no saved bug data exists")
+        print("KDE Bugzilla is unavailable; using saved bug data", file=sys.stderr)
+        return cached["bugzilla_issues"], True
 
 
 def django_trac_issues() -> tuple[list[dict], bool]:
@@ -367,6 +393,12 @@ def collect() -> dict:
             repo["issues"] = trac_issues + issues
             if trac_stale:
                 repo["trac_stale"] = True
+        if key == "glaxnimate":
+            bugs, bugzilla_stale = kde_bugzilla_issues()
+            repo["bugzilla_issues"] = bugs
+            repo["issues"] = bugs + issues
+            if bugzilla_stale:
+                repo["bugzilla_stale"] = True
         if stale:
             repo["stale"] = True
         repos.append(repo)
@@ -507,7 +539,7 @@ def account_mark(repo: dict, cls: str) -> str:
     return mark
 
 
-HOSTS = {"github": "GitHub", "gitea": "projects.blender.org", "gitlab": "GitLab", "invent": "KDE Invent"}
+HOSTS = {"github": "GitHub", "gitea": "projects.blender.org", "gitlab": "GitLab", "invent": "KDE Invent and Bugzilla"}
 
 
 def account_block(repo: dict, target: int) -> str:
@@ -516,7 +548,8 @@ def account_block(repo: dict, target: int) -> str:
     stale_notice = '<p class="pause">KDE Invent unavailable; showing last saved results.</p>' if repo.get("stale") else ""
     if repo.get("trac_stale"):
         stale_notice += '<p class="pause">Django Trac unavailable; showing saved tickets.</p>'
-    issue_label = "Invent issues" if repo["host"] == "invent" else "Issues"
+    if repo.get("bugzilla_stale"):
+        stale_notice += '<p class="pause">KDE Bugzilla unavailable; showing saved bugs.</p>'
     if "paused_until" in repo:
         from datetime import datetime
         pause_date = datetime.strptime(repo["paused_until"], "%Y-%m-%d")
@@ -528,7 +561,7 @@ def account_block(repo: dict, target: int) -> str:
           <span class="project__host">on {host_label}</span></h3>
         {pause_notice}{stale_notice}
         <div class="project__cols">
-          {account_column(repo['issues'], target, issue_label)}
+          {account_column(repo['issues'], target, 'Issues')}
           {account_column(repo['prs'], target, 'Pull requests')}
         </div>
         {merged_section(repo.get('merged_prs', []))}

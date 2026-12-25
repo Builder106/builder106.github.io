@@ -21,7 +21,7 @@ class TestInventFallback(unittest.TestCase):
         with mock.patch.object(refresh, "invent_items", side_effect=subprocess.CalledProcessError(22, "curl")):
             with contextlib.redirect_stderr(io.StringIO()):
                 issues, prs, merged_prs, stale = refresh.invent_data("graphics/glaxnimate")
-        self.assertEqual(issues, saved["issues"])
+        self.assertEqual(issues, [i for i in saved["issues"] if i not in saved["bugzilla_issues"]])
         self.assertEqual(prs, saved["prs"])
         self.assertEqual(merged_prs, saved.get("merged_prs", []))
         self.assertTrue(stale)
@@ -31,6 +31,37 @@ class TestInventFallback(unittest.TestCase):
         self.assertIn("KDE Invent unavailable; showing last saved results.", html)
         self.assertIn("KDE Glaxnimate (saved results)", html)
         self.assertIn("https://invent.kde.org/graphics/glaxnimate/-/merge_requests/118", html)
+
+
+class TestBugzilla(unittest.TestCase):
+    def setUp(self):
+        snapshot = json.loads((ROOT / "data.json").read_text(encoding="utf-8"))
+        self.repo = next(repo for repo in snapshot["repos"] if repo["key"] == "glaxnimate")
+        self.bug = self.repo["bugzilla_issues"][0]
+
+    def test_only_own_bugs_are_converted_and_rendered(self):
+        response = json.dumps({"bugs": [
+            {"id": self.bug["n"], "summary": self.bug["title"],
+             "creator_detail": {"id": refresh.KDE_BUGZILLA_ID}},
+            {"id": 1, "summary": "someone else's bug", "creator_detail": {"id": 1}},
+        ]})
+        with mock.patch.object(refresh, "run", return_value=response):
+            issues, stale = refresh.kde_bugzilla_issues()
+        self.assertEqual(issues, [self.bug])
+        self.assertFalse(stale)
+        self.assertIn(self.bug["url"], refresh.account_block(self.repo, self.repo["target"]))
+
+    def test_failure_uses_saved_bugs_and_marks_them(self):
+        for response in ("not json", '{"error": true}'):
+            with self.subTest(response=response):
+                with mock.patch.object(refresh, "run", return_value=response):
+                    with contextlib.redirect_stderr(io.StringIO()):
+                        issues, stale = refresh.kde_bugzilla_issues()
+                self.assertEqual(issues, self.repo["bugzilla_issues"])
+                self.assertTrue(stale)
+        self.repo["bugzilla_stale"] = True
+        self.assertIn("KDE Bugzilla unavailable; showing saved bugs.",
+                      refresh.account_block(self.repo, self.repo["target"]))
 
 
 if __name__ == "__main__":

@@ -318,7 +318,26 @@
       "color": "#3250B0",
       "logo": "glaxnimate.svg",
       "target": 1,
-      "issues": [],
+      "issues": [
+        {
+          "n": 530833,
+          "url": "https://bugs.kde.org/show_bug.cgi?id=530833",
+          "state": "open",
+          "title": "Animated SVG export writes NaN keyPoints when position keyframes have the same value"
+        },
+        {
+          "n": 530832,
+          "url": "https://bugs.kde.org/show_bug.cgi?id=530832",
+          "state": "open",
+          "title": "SVG export makes transparent gradient stops opaque"
+        },
+        {
+          "n": 530831,
+          "url": "https://bugs.kde.org/show_bug.cgi?id=530831",
+          "state": "open",
+          "title": "SVG export ignores the inverted setting on masks"
+        }
+      ],
       "prs": [
         {
           "n": 119,
@@ -347,6 +366,26 @@
           "state": "merged",
           "title": "Export animated repeater opacity to SVG",
           "date": "2026-11-17T11:32:14.872Z"
+        }
+      ],
+      "bugzilla_issues": [
+        {
+          "n": 530833,
+          "url": "https://bugs.kde.org/show_bug.cgi?id=530833",
+          "state": "open",
+          "title": "Animated SVG export writes NaN keyPoints when position keyframes have the same value"
+        },
+        {
+          "n": 530832,
+          "url": "https://bugs.kde.org/show_bug.cgi?id=530832",
+          "state": "open",
+          "title": "SVG export makes transparent gradient stops opaque"
+        },
+        {
+          "n": 530831,
+          "url": "https://bugs.kde.org/show_bug.cgi?id=530831",
+          "state": "open",
+          "title": "SVG export ignores the inverted setting on masks"
         }
       ]
     },

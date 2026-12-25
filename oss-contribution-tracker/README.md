@@ -19,8 +19,9 @@ The refresh script collects two types of contribution data:
 
   touches GitHub can surface. Pulled live from GitHub with `gh` and from
   Blender's Gitea instance and KDE Invent through their public REST APIs.
-  KDE Invent uses the `buildercontrib` account. If it is unavailable, the
-  page marks its last saved results as such.
+  KDE Invent uses the `buildercontrib` account. Glaxnimate bugs come from KDE
+  Bugzilla, matched by numeric account ID. If either is unavailable, the page
+  marks its last saved results as such.
 
 - **○ Self-logged.** Bug triage, patch review, module-meeting attendance, and
 
@@ -34,7 +35,8 @@ Target repos: `KhronosGroup/glTF-Blender-IO`, `blender/blender` (Gitea),
 `python/cpython`, `django/django`, `neovim/neovim`, `flutter/flutter`, `meta/zstd`, and
 KDE Glaxnimate, along with the listed GitLab projects. The target is three issues
 and three PRs for the first five projects and one of each for Flutter, zstd, KDE
-Glaxnimate, and the GitLab projects. KDE's Bugzilla reports are not included in the Invent issue count.
+Glaxnimate, and the GitLab projects. Open Glaxnimate reports on KDE Bugzilla
+count as issues, because KDE takes bug reports there.
 Open items are tracked against the active contribution targets. Merged pull
 requests are collected and shown separately as completed work; closed,
 unmerged items remain omitted.
