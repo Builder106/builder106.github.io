@@ -116,6 +116,11 @@ def run(cmd: list[str]) -> str:
     return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
 
 
+def failure_reason(error: Exception) -> str:
+    detail = (getattr(error, "stderr", None) or "").strip()
+    return " ".join((detail or f"{type(error).__name__}: {error}").split())
+
+
 def gh_search(kind: str, extra: list[str]) -> list[dict]:
     fields = "repository,title,state,url,number,closedAt"
     out = run(["gh", "search", kind, "--author", AUTHOR, "--json", fields,
@@ -268,12 +273,12 @@ def invent_data(slug: str) -> tuple[list[dict], list[dict], list[dict], bool]:
     try:
         return (invent_items(slug, "issues"), invent_items(slug, "merge_requests"),
                 invent_items(slug, "merge_requests", "merged"), False)
-    except (OSError, subprocess.CalledProcessError, json.JSONDecodeError, ValueError, KeyError):
+    except (OSError, subprocess.CalledProcessError, json.JSONDecodeError, ValueError, KeyError) as error:
         snapshot = json.loads((ROOT / "data.json").read_text(encoding="utf-8"))
         cached = next((repo for repo in snapshot["repos"] if repo["key"] == "glaxnimate"), None)
         if cached is None:
             raise RuntimeError("KDE Invent is unavailable and no saved Glaxnimate data exists")
-        print("KDE Invent is unavailable; using saved Glaxnimate data", file=sys.stderr)
+        print(f"KDE Invent is unavailable; using saved Glaxnimate data ({failure_reason(error)})", file=sys.stderr)
         return ([i for i in cached["issues"]
                  if i["state"] == "open" and i not in cached.get("bugzilla_issues", [])],
                 [i for i in cached["prs"] if i["state"] == "open"],
@@ -294,12 +299,12 @@ def kde_bugzilla_issues() -> tuple[list[dict], bool]:
                    "state": "open", "title": b["summary"]}
                   for b in bugs if b["creator_detail"]["id"] == KDE_BUGZILLA_ID]
         return sorted(issues, key=lambda item: item["n"], reverse=True), False
-    except (OSError, subprocess.CalledProcessError, ValueError, KeyError, TypeError):
+    except (OSError, subprocess.CalledProcessError, ValueError, KeyError, TypeError) as error:
         snapshot = json.loads((ROOT / "data.json").read_text(encoding="utf-8"))
         cached = next((repo for repo in snapshot["repos"] if repo["key"] == "glaxnimate"), None)
         if cached is None or "bugzilla_issues" not in cached:
             raise RuntimeError("KDE Bugzilla is unavailable and no saved bug data exists")
-        print("KDE Bugzilla is unavailable; using saved bug data", file=sys.stderr)
+        print(f"KDE Bugzilla is unavailable; using saved bug data ({failure_reason(error)})", file=sys.stderr)
         return cached["bugzilla_issues"], True
 
 

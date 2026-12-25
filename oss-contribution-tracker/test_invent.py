@@ -33,6 +33,16 @@ class TestInventFallback(unittest.TestCase):
         self.assertIn("https://invent.kde.org/graphics/glaxnimate/-/merge_requests/118", html)
 
 
+class TestFailureReason(unittest.TestCase):
+    def test_curl_error_reaches_the_log(self):
+        error = subprocess.CalledProcessError(22, "curl", stderr="curl: (22) error: 403\n")
+        for fetch in (lambda: refresh.invent_data("graphics/glaxnimate"), refresh.kde_bugzilla_issues):
+            log = io.StringIO()
+            with mock.patch.object(refresh, "run", side_effect=error), contextlib.redirect_stderr(log):
+                fetch()
+            self.assertIn("(curl: (22) error: 403)", log.getvalue())
+
+
 class TestBugzilla(unittest.TestCase):
     def setUp(self):
         snapshot = json.loads((ROOT / "data.json").read_text(encoding="utf-8"))
