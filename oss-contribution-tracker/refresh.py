@@ -116,6 +116,11 @@ def run(cmd: list[str]) -> str:
     return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
 
 
+def curl_kde(url: str) -> str:
+    # --retry covers timeouts, 408, 429, and 5xx responses.
+    return run(["curl", "-fsS", "--max-time", "20", "--retry", "2", url])
+
+
 def failure_reason(error: Exception) -> str:
     detail = (getattr(error, "stderr", None) or "").strip()
     return " ".join((detail or f"{type(error).__name__}: {error}").split())
@@ -253,7 +258,7 @@ def invent_items(slug: str, kind: str, state: str = "opened") -> list[dict]:
     encoded_slug = urllib.parse.quote(slug, safe="")
     url = (f"https://invent.kde.org/api/v4/projects/{encoded_slug}/{kind}"
            f"?author_username=buildercontrib&state={state}&per_page=100")
-    items = json.loads(run(["curl", "-fsS", "--max-time", "20", url]))
+    items = json.loads(curl_kde(url))
     if not isinstance(items, list):
         raise ValueError("KDE Invent returned an invalid item list")
     result = []
@@ -293,7 +298,7 @@ def kde_bugzilla_issues() -> tuple[list[dict], bool]:
     })
     url = f"https://bugs.kde.org/rest/bug?{params}"
     try:
-        bugs = json.loads(run(["curl", "-fsS", "--max-time", "20", url]))["bugs"]
+        bugs = json.loads(curl_kde(url))["bugs"]
         issues = [{"n": b["id"],
                    "url": f"https://bugs.kde.org/show_bug.cgi?id={b['id']}",
                    "state": "open", "title": b["summary"]}
