@@ -67,7 +67,8 @@ code { font-family: var(--mono); font-size: 0.85em; }
 .count--short { color: var(--short); }
 
 .projects { margin-top: 56px; scroll-margin-top: 16px; }
-.projects > h2 { font-size: 24px; margin: 0 0 8px; }
+.projects > h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 26px; margin: 0 0 14px; }
+.projects > h2 .logo { width: 32px; height: 32px; }
 .project { padding: 28px 0; border-top: 1px solid var(--rule); scroll-margin-top: 16px; }
 .project__name { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 21px; margin: 0 0 16px; }
 .project__name .logo { width: 22px; height: 22px; }

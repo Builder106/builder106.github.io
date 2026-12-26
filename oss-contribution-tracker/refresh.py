@@ -61,12 +61,17 @@ REPOS = [
     ("gitlab-runner", "gitlab-org/gitlab-runner", "gitlab", "gitlab-org/gitlab-runner", "#FC6D26", "gitlab.svg", 1),
 ]
 
-# Page sections, in display order: anchor, heading, and the REPOS keys in each.
+# Page sections, in display order: anchor, heading, logo files, and the REPOS
+# keys in each. FAANG shows only the companies whose projects are listed.
 GROUPS = [
-    ("gsoc", "Google Summer of Code", ["gltf", "blender", "cpython", "django", "neovim", "glaxnimate"]),
-    ("faang", "FAANG", ["flutter", "zstd", "aws-sdk-go"]),
-    ("lfx", "LFX Mentorship", ["otel-go", "opencost", "kubescape"]),
-    ("gitlab-projects", "GitLab", ["gitlab-cli", "gitlab", "gitlab-runner"]),
+    ("gsoc", "Google Summer of Code", ["gsoc.svg"],
+     ["gltf", "blender", "cpython", "django", "neovim", "glaxnimate"]),
+    ("faang", "FAANG", ["google.svg", "meta.svg", "amazon.svg"],
+     ["flutter", "zstd", "aws-sdk-go"]),
+    ("lfx", "LFX Mentorship", ["lfx.svg"],
+     ["otel-go", "opencost", "kubescape"]),
+    ("gitlab-projects", "GitLab", ["gitlab.svg"],
+     ["gitlab-cli", "gitlab", "gitlab-runner"]),
 ]
 
 # Pull request targets that differ from the issue target. GitHub refused a
@@ -550,14 +555,20 @@ def merged_section(items: list[dict]) -> str:
             f'<ul class="items">{entries}</ul></details>')
 
 
-def account_mark(repo: dict, cls: str) -> str:
-    """The vendored logo with its own fills, or nothing for repos without one."""
-    body, view_box, fill = logo_svg(repo["logo"])
+def logo_mark(filename: str | None, cls: str) -> str:
+    """The vendored logo with its own fills, or nothing without a logo file."""
+    body, view_box, fill = logo_svg(filename)
     if not body:
         return ""
     fill_attr = f' fill="{fill}"' if fill else ""
-    mark = (f'<span class="{cls}" aria-hidden="true">'
+    return (f'<span class="{cls}" aria-hidden="true">'
             f'<svg viewBox="{view_box}"{fill_attr} xmlns="http://www.w3.org/2000/svg">{body}</svg></span>')
+
+
+def account_mark(repo: dict, cls: str) -> str:
+    mark = logo_mark(repo["logo"], cls)
+    if not mark:
+        return ""
     if repo["key"] == "django":
         return f'<a class="django-logo" href="https://www.djangoproject.com/" aria-label="Django website">{mark}</a>'
     return mark
@@ -608,22 +619,24 @@ def summary_row(repo: dict, target: int) -> str:
             f'<td>{len(repo.get("merged_prs", []))}</td></tr>')
 
 
-def summary_group(anchor: str, name: str, repos: list[dict]) -> str:
+def summary_group(anchor: str, name: str, logos: list[str], repos: list[dict]) -> str:
+    marks = "".join(logo_mark(f, "logo") for f in logos)
     rows = "".join(summary_row(r, r["target"]) for r in repos)
     return (f'<tbody><tr class="summary__group"><th scope="rowgroup" colspan="4">'
-            f'<a href="#{anchor}">{name}</a></th></tr>{rows}</tbody>')
+            f'<a href="#{anchor}">{marks}{name}</a></th></tr>{rows}</tbody>')
 
 
-def project_group(anchor: str, name: str, repos: list[dict]) -> str:
+def project_group(anchor: str, name: str, logos: list[str], repos: list[dict]) -> str:
+    marks = "".join(logo_mark(f, "logo") for f in logos)
     blocks = "".join(account_block(r, r["target"]) for r in repos)
     return (f'<section class="projects" id="{anchor}" aria-labelledby="{anchor}-head">'
-            f'<h2 id="{anchor}-head">{name}</h2>{blocks}</section>')
+            f'<h2 id="{anchor}-head">{marks}{name}</h2>{blocks}</section>')
 
 
 def build_html(data: dict) -> str:
     repos = data["repos"]
     by_key = {r["key"]: r for r in repos}
-    groups = [(anchor, name, [by_key[k] for k in keys]) for anchor, name, keys in GROUPS]
+    groups = [(anchor, name, logos, [by_key[k] for k in keys]) for anchor, name, logos, keys in GROUPS]
 
     active_issues = sum(active_count(r["issues"]) for r in repos)
     active_prs = sum(active_count(r["prs"]) for r in repos)
