@@ -36,9 +36,10 @@ supplementary activity for monitoring.
 Target repos: `KhronosGroup/glTF-Blender-IO`, `blender/blender` (Gitea),
 `python/cpython`, `django/django`, `neovim/neovim`, `flutter/flutter`, `meta/zstd`, and
 KDE Glaxnimate, along with the listed GitLab projects. The target is three issues
-and three PRs for the first five projects and one of each for Flutter, zstd, KDE
-Glaxnimate, and the GitLab projects. Open Glaxnimate reports on KDE Bugzilla
-count as issues, because KDE takes bug reports there.
+and three PRs for glTF-Blender-IO, Blender, CPython, and Neovim, and one of each
+for Django, Flutter, zstd, KDE Glaxnimate, and the GitLab projects. Open
+Glaxnimate reports on KDE Bugzilla count as issues, because KDE takes bug
+reports there.
 Open items are tracked against the active contribution targets. Merged pull
 requests are collected and shown separately as completed work; closed,
 unmerged items remain omitted.

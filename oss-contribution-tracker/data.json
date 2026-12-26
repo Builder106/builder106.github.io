@@ -211,7 +211,7 @@
       "host": "github",
       "color": "#092E20",
       "logo": "django.svg",
-      "target": 3,
+      "target": 1,
       "issues": [
         {
           "n": 37633,

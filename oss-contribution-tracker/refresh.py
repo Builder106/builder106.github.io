@@ -46,7 +46,7 @@ REPOS = [
     ("gltf", "glTF-Blender-IO", "github", "KhronosGroup/glTF-Blender-IO", "#87C540", "gltf-blender-io.svg", 3),
     ("blender", "blender/blender", "gitea", "blender/blender", "#E87D0D", "blender.svg", 3),
     ("cpython", "python/cpython", "github", "python/cpython", "#3776AB", "cpython.svg", 3),
-    ("django", "django/django", "github", "django/django", "#092E20", "django.svg", 3),
+    ("django", "django/django", "github", "django/django", "#092E20", "django.svg", 1),
     ("neovim", "neovim/neovim", "github", "neovim/neovim", "#57A143", "neovim.svg", 3),
     ("flutter", "flutter/flutter", "github", "flutter/flutter", "#02569B", "flutter.svg", 1),
     ("zstd", "meta/zstd", "github", "meta/zstd", "#00E5E6", "zstd.svg", 1),
