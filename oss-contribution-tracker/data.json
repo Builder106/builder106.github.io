@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-23",
+  "as_of": "2026-12-25",
   "week_start": "2026-12-21",
   "author": "Builder106",
   "repos": [
@@ -148,6 +148,12 @@
       "logo": "cpython.svg",
       "target": 3,
       "issues": [
+        {
+          "n": 164601,
+          "url": "https://github.com/python/cpython/issues/164601",
+          "state": "open",
+          "title": "argparse: argument groups skip the `help` and `metavar` checks in `add_argument()`"
+        },
         {
           "n": 164431,
           "url": "https://github.com/python/cpython/issues/164431",
@@ -300,13 +306,45 @@
       "color": "#00E5E6",
       "logo": "zstd.svg",
       "target": 1,
-      "issues": [],
+      "issues": [
+        {
+          "n": 5239,
+          "url": "https://github.com/meta/zstd/issues/5239",
+          "state": "open",
+          "title": "seekable_format: checksum not verified when a frame ends in an empty block"
+        }
+      ],
       "prs": [
         {
           "n": 5236,
           "url": "https://github.com/meta/zstd/pull/5236",
           "state": "open",
           "title": "compress: check pledged size before compressing"
+        }
+      ],
+      "merged_prs": []
+    },
+    {
+      "key": "otel-go",
+      "name": "OpenTelemetry Go Compile Instrumentation",
+      "host": "github",
+      "color": "#425CC7",
+      "logo": "opentelemetry.svg",
+      "target": 1,
+      "issues": [
+        {
+          "n": 2119,
+          "url": "https://github.com/open-telemetry/opentelemetry-go-compile-instrumentation/issues/2119",
+          "state": "open",
+          "title": "bug(tool/internal/instrument): replacing a const with an implicit value drops its inherited type"
+        }
+      ],
+      "prs": [
+        {
+          "n": 2120,
+          "url": "https://github.com/open-telemetry/opentelemetry-go-compile-instrumentation/pull/2120",
+          "state": "open",
+          "title": "fix(tool/internal/instrument): keep inherited type when replacing a const"
         }
       ],
       "merged_prs": []
@@ -387,7 +425,8 @@
           "state": "open",
           "title": "SVG export ignores the inverted setting on masks"
         }
-      ]
+      ],
+      "invent_updated": "2026-12-25"
     },
     {
       "key": "gitlab-cli",
@@ -436,16 +475,30 @@
       "color": "#FC6D26",
       "logo": "gitlab.svg",
       "target": 1,
-      "issues": [],
+      "issues": [
+        {
+          "n": 651197,
+          "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/651197",
+          "state": "open",
+          "title": "Cobertura coverage from a file outside the repository shows up on the next file in the MR diff"
+        }
+      ],
       "prs": [
         {
-          "n": 281381,
-          "url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/281381",
+          "n": 286722,
+          "url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/286722",
           "state": "open",
-          "title": "Explain null input errors in pipeline schedules"
+          "title": "Serve cached npm metadata as JSON"
         }
       ],
       "merged_prs": [
+        {
+          "n": 281381,
+          "url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/281381",
+          "state": "merged",
+          "title": "Explain null input errors in pipeline schedules",
+          "date": "2026-12-23T20:47:18.136Z"
+        },
         {
           "n": 241671,
           "url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/241671",
@@ -522,7 +575,8 @@
         "date": "2026-12-23"
       }
     ],
-    "meta/zstd": []
+    "meta/zstd": [],
+    "open-telemetry/opentelemetry-go-compile-instrumentation": []
   },
   "gh_reviews": {
     "KhronosGroup/glTF-Blender-IO": [],
@@ -530,7 +584,8 @@
     "django/django": [],
     "neovim/neovim": [],
     "flutter/flutter": [],
-    "meta/zstd": []
+    "meta/zstd": [],
+    "open-telemetry/opentelemetry-go-compile-instrumentation": []
   },
   "gh_discussions": {
     "KhronosGroup/glTF-Blender-IO": [],
@@ -538,7 +593,8 @@
     "django/django": [],
     "neovim/neovim": [],
     "flutter/flutter": [],
-    "meta/zstd": []
+    "meta/zstd": [],
+    "open-telemetry/opentelemetry-go-compile-instrumentation": []
   },
   "discourse": {
     "cpython": null
@@ -602,14 +658,6 @@
       "date": "2026-10-03"
     },
     {
-      "repo": "SankofaForge/design-inspiration-mcp-server",
-      "n": 30,
-      "url": "https://github.com/SankofaForge/design-inspiration-mcp-server/pull/30",
-      "state": "merged",
-      "title": "Cover dry-run branches in design preparation",
-      "date": "2026-10-03"
-    },
-    {
       "repo": "SankofaForge/agent-infrastructure",
       "n": 41,
       "url": "https://github.com/SankofaForge/agent-infrastructure/pull/41",
@@ -626,12 +674,20 @@
       "date": "2026-10-03"
     },
     {
-      "repo": "SankofaForge/design-inspiration-mcp-server",
-      "n": 29,
-      "url": "https://github.com/SankofaForge/design-inspiration-mcp-server/pull/29",
+      "repo": "SankofaForge/agent-infrastructure",
+      "n": 40,
+      "url": "https://github.com/SankofaForge/agent-infrastructure/pull/40",
       "state": "merged",
-      "title": "feat(design): preview reference requests",
+      "title": "feat(gemini-vision): preview API requests",
       "date": "2026-10-03"
+    },
+    {
+      "repo": "SankofaForge/fork-sync",
+      "n": 8,
+      "url": "https://github.com/SankofaForge/fork-sync/pull/8",
+      "state": "merged",
+      "title": "fix(sync): preserve manually managed forks",
+      "date": "2026-09-29"
     }
   ]
 }
