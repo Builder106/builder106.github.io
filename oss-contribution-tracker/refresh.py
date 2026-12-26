@@ -61,6 +61,14 @@ REPOS = [
     ("gitlab-runner", "gitlab-org/gitlab-runner", "gitlab", "gitlab-org/gitlab-runner", "#FC6D26", "gitlab.svg", 1),
 ]
 
+# Page sections, in display order: anchor, heading, and the REPOS keys in each.
+GROUPS = [
+    ("gsoc", "Google Summer of Code", ["gltf", "blender", "cpython", "django", "neovim", "glaxnimate"]),
+    ("faang", "FAANG", ["flutter", "zstd", "aws-sdk-go"]),
+    ("lfx", "LFX Mentorship", ["otel-go", "opencost", "kubescape"]),
+    ("gitlab-projects", "GitLab", ["gitlab-cli", "gitlab", "gitlab-runner"]),
+]
+
 # Pull request targets that differ from the issue target. GitHub refused a
 # second open Neovim pull request.
 PR_TARGETS = {"neovim": 1}
@@ -599,10 +607,23 @@ def summary_row(repo: dict, target: int) -> str:
             f'<td>{count_label(ai, target)}</td><td>{count_label(ap, pr_target(repo))}</td>'
             f'<td>{len(repo.get("merged_prs", []))}</td></tr>')
 
+
+def summary_group(anchor: str, name: str, repos: list[dict]) -> str:
+    rows = "".join(summary_row(r, r["target"]) for r in repos)
+    return (f'<tbody><tr class="summary__group"><th scope="rowgroup" colspan="4">'
+            f'<a href="#{anchor}">{name}</a></th></tr>{rows}</tbody>')
+
+
+def project_group(anchor: str, name: str, repos: list[dict]) -> str:
+    blocks = "".join(account_block(r, r["target"]) for r in repos)
+    return (f'<section class="projects" id="{anchor}" aria-labelledby="{anchor}-head">'
+            f'<h2 id="{anchor}-head">{name}</h2>{blocks}</section>')
+
+
 def build_html(data: dict) -> str:
     repos = data["repos"]
     by_key = {r["key"]: r for r in repos}
-    order = [repo[0] for repo in REPOS]
+    groups = [(anchor, name, [by_key[k] for k in keys]) for anchor, name, keys in GROUPS]
 
     active_issues = sum(active_count(r["issues"]) for r in repos)
     active_prs = sum(active_count(r["prs"]) for r in repos)
@@ -610,8 +631,8 @@ def build_html(data: dict) -> str:
     cap = sum(r["target"] for r in repos)
     pr_cap = sum(pr_target(r) for r in repos)
 
-    trial_rows = "".join(summary_row(by_key[k], by_key[k]["target"]) for k in order)
-    accounts = "".join(account_block(by_key[k], by_key[k]["target"]) for k in order)
+    trial_rows = "".join(summary_group(*g) for g in groups)
+    accounts = "".join(project_group(*g) for g in groups)
 
     posted = active_issues + active_prs
     css = (ROOT / "style.css").read_text(encoding="utf-8")

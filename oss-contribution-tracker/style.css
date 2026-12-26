@@ -56,6 +56,7 @@ code { font-family: var(--mono); font-size: 0.85em; }
 .summary__table td, .summary__table thead th + th { text-align: right; width: 8.5em; }
 .summary__table tbody th a { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 10px; }
 .summary__table tbody th a:hover { text-decoration: underline; }
+.summary__table .summary__group th { padding-top: 26px; font-weight: 600; }
 
 .logo { display: inline-flex; width: 18px; height: 18px; flex: none; }
 .logo svg { width: 100%; height: 100%; }
@@ -65,7 +66,7 @@ code { font-family: var(--mono); font-size: 0.85em; }
 .count { font-family: var(--mono); font-size: 0.88em; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
 .count--short { color: var(--short); }
 
-.projects { margin-top: 56px; }
+.projects { margin-top: 56px; scroll-margin-top: 16px; }
 .projects > h2 { font-size: 24px; margin: 0 0 8px; }
 .project { padding: 28px 0; border-top: 1px solid var(--rule); scroll-margin-top: 16px; }
 .project__name { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 21px; margin: 0 0 16px; }

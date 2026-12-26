@@ -1,7 +1,9 @@
 # OSS Contribution Tracker
 
-A single page that quantifies my open-source work toward Google Summer of Code
-2027: a standing target of open issues and pull requests per target repository.
+A single page that quantifies my open-source work: a standing target of open
+issues and pull requests per target repository. Projects are grouped under
+Google Summer of Code 2027, FAANG, LFX Mentorship, and GitLab. The grouping
+lives in `GROUPS` in `refresh.py`, and every repository belongs to one group.
 The public page shows the trial balance and repository accounts. Supplementary
 activity and other contributions remain in the data snapshot for monitoring.
 
