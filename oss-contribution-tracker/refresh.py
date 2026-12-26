@@ -52,6 +52,7 @@ REPOS = [
     ("zstd", "meta/zstd", "github", "meta/zstd", "#00E5E6", "zstd.svg", 1),
     ("otel-go", "OpenTelemetry Go Compile Instrumentation", "github",
      "open-telemetry/opentelemetry-go-compile-instrumentation", "#425CC7", "opentelemetry.svg", 1),
+    ("opencost", "opencost/opencost", "github", "opencost/opencost", "#63E892", "opencost.svg", 1),
     ("glaxnimate", "KDE Glaxnimate", "invent", "graphics/glaxnimate", "#3250B0", "glaxnimate.svg", 1),
     ("gitlab-cli", "gitlab-org/cli", "gitlab", "gitlab-org/cli", "#FC6D26", "gitlab.svg", 1),
     ("gitlab", "gitlab-org/gitlab", "gitlab", "gitlab-org/gitlab", "#FC6D26", "gitlab.svg", 1),

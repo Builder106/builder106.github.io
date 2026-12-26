@@ -90,6 +90,12 @@
       "target": 3,
       "issues": [
         {
+          "n": 168588,
+          "url": "https://projects.blender.org/blender/blender/issues/168588",
+          "state": "open",
+          "title": "glTF export writes wrong intensity values for animated lights"
+        },
+        {
           "n": 168525,
           "url": "https://projects.blender.org/blender/blender/issues/168525",
           "state": "open",
@@ -350,6 +356,24 @@
       "merged_prs": []
     },
     {
+      "key": "opencost",
+      "name": "opencost/opencost",
+      "host": "github",
+      "color": "#63E892",
+      "logo": "opencost.svg",
+      "target": 1,
+      "issues": [],
+      "prs": [
+        {
+          "n": 4553,
+          "url": "https://github.com/opencost/opencost/pull/4553",
+          "state": "open",
+          "title": "fix(nodestats): skip nodes that are not ready"
+        }
+      ],
+      "merged_prs": []
+    },
+    {
       "key": "glaxnimate",
       "name": "KDE Glaxnimate",
       "host": "invent",
@@ -576,7 +600,14 @@
       }
     ],
     "meta/zstd": [],
-    "open-telemetry/opentelemetry-go-compile-instrumentation": []
+    "open-telemetry/opentelemetry-go-compile-instrumentation": [],
+    "opencost/opencost": [
+      {
+        "url": "https://github.com/opencost/opencost/issues/4551",
+        "title": "nodestats.getReadyNodes checks nc.Type instead of nc.Status == v1.ConditionTrue",
+        "date": "2026-12-26"
+      }
+    ]
   },
   "gh_reviews": {
     "KhronosGroup/glTF-Blender-IO": [],
@@ -585,7 +616,8 @@
     "neovim/neovim": [],
     "flutter/flutter": [],
     "meta/zstd": [],
-    "open-telemetry/opentelemetry-go-compile-instrumentation": []
+    "open-telemetry/opentelemetry-go-compile-instrumentation": [],
+    "opencost/opencost": []
   },
   "gh_discussions": {
     "KhronosGroup/glTF-Blender-IO": [],
@@ -594,7 +626,8 @@
     "neovim/neovim": [],
     "flutter/flutter": [],
     "meta/zstd": [],
-    "open-telemetry/opentelemetry-go-compile-instrumentation": []
+    "open-telemetry/opentelemetry-go-compile-instrumentation": [],
+    "opencost/opencost": []
   },
   "discourse": {
     "cpython": null
