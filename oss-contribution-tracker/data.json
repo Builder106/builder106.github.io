@@ -413,6 +413,24 @@
       "merged_prs": []
     },
     {
+      "key": "kubescape",
+      "name": "kubescape/regolibrary",
+      "host": "github",
+      "color": "#2916FC",
+      "logo": "kubescape.svg",
+      "target": 1,
+      "issues": [
+        {
+          "n": 1170,
+          "url": "https://github.com/kubescape/regolibrary/issues/1170",
+          "state": "open",
+          "title": "C-0293, C-0299: selectors on StatefulSet pod labels are reported as dangling"
+        }
+      ],
+      "prs": [],
+      "merged_prs": []
+    },
+    {
       "key": "glaxnimate",
       "name": "KDE Glaxnimate",
       "host": "invent",
@@ -653,7 +671,8 @@
         "title": "nodestats.getReadyNodes checks nc.Type instead of nc.Status == v1.ConditionTrue",
         "date": "2026-12-26"
       }
-    ]
+    ],
+    "kubescape/regolibrary": []
   },
   "gh_reviews": {
     "KhronosGroup/glTF-Blender-IO": [],
@@ -664,7 +683,8 @@
     "meta/zstd": [],
     "aws/aws-sdk-go-v2": [],
     "open-telemetry/opentelemetry-go-compile-instrumentation": [],
-    "opencost/opencost": []
+    "opencost/opencost": [],
+    "kubescape/regolibrary": []
   },
   "gh_discussions": {
     "KhronosGroup/glTF-Blender-IO": [],
@@ -675,7 +695,8 @@
     "meta/zstd": [],
     "aws/aws-sdk-go-v2": [],
     "open-telemetry/opentelemetry-go-compile-instrumentation": [],
-    "opencost/opencost": []
+    "opencost/opencost": [],
+    "kubescape/regolibrary": []
   },
   "discourse": {
     "cpython": null
