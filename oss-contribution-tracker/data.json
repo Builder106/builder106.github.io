@@ -345,6 +345,24 @@
       "merged_prs": []
     },
     {
+      "key": "aws-sdk-go",
+      "name": "aws/aws-sdk-go-v2",
+      "host": "github",
+      "color": "#232F3E",
+      "logo": "aws.svg",
+      "target": 1,
+      "issues": [],
+      "prs": [
+        {
+          "n": 3720,
+          "url": "https://github.com/aws/aws-sdk-go-v2/pull/3720",
+          "state": "open",
+          "title": "aws/retry: make it clear the retry quota error is client-side"
+        }
+      ],
+      "merged_prs": []
+    },
+    {
       "key": "otel-go",
       "name": "OpenTelemetry Go Compile Instrumentation",
       "host": "github",
@@ -390,24 +408,6 @@
           "url": "https://github.com/opencost/opencost/pull/4553",
           "state": "open",
           "title": "fix(nodestats): skip nodes that are not ready"
-        }
-      ],
-      "merged_prs": []
-    },
-    {
-      "key": "aws-sdk-go",
-      "name": "aws/aws-sdk-go-v2",
-      "host": "github",
-      "color": "#232F3E",
-      "logo": "aws.svg",
-      "target": 1,
-      "issues": [],
-      "prs": [
-        {
-          "n": 3720,
-          "url": "https://github.com/aws/aws-sdk-go-v2/pull/3720",
-          "state": "open",
-          "title": "aws/retry: make it clear the retry quota error is client-side"
         }
       ],
       "merged_prs": []
@@ -645,6 +645,7 @@
       }
     ],
     "meta/zstd": [],
+    "aws/aws-sdk-go-v2": [],
     "open-telemetry/opentelemetry-go-compile-instrumentation": [],
     "opencost/opencost": [
       {
@@ -652,8 +653,7 @@
         "title": "nodestats.getReadyNodes checks nc.Type instead of nc.Status == v1.ConditionTrue",
         "date": "2026-12-26"
       }
-    ],
-    "aws/aws-sdk-go-v2": []
+    ]
   },
   "gh_reviews": {
     "KhronosGroup/glTF-Blender-IO": [],
@@ -662,9 +662,9 @@
     "neovim/neovim": [],
     "flutter/flutter": [],
     "meta/zstd": [],
+    "aws/aws-sdk-go-v2": [],
     "open-telemetry/opentelemetry-go-compile-instrumentation": [],
-    "opencost/opencost": [],
-    "aws/aws-sdk-go-v2": []
+    "opencost/opencost": []
   },
   "gh_discussions": {
     "KhronosGroup/glTF-Blender-IO": [],
@@ -673,9 +673,9 @@
     "neovim/neovim": [],
     "flutter/flutter": [],
     "meta/zstd": [],
+    "aws/aws-sdk-go-v2": [],
     "open-telemetry/opentelemetry-go-compile-instrumentation": [],
-    "opencost/opencost": [],
-    "aws/aws-sdk-go-v2": []
+    "opencost/opencost": []
   },
   "discourse": {
     "cpython": null
