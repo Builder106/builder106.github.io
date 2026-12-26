@@ -682,7 +682,7 @@ def main() -> int:
     import shutil
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     (OUT_DIR / "index.html").write_text(build_html(data), encoding="utf-8")
-    for f in ["favicon.svg", "apple-touch-icon.png", "favicon.ico"]:
+    for f in ["favicon.svg", "apple-touch-icon.png", "favicon.ico", "dependency.jpg"]:
         if (ROOT / f).exists():
             shutil.copy(ROOT / f, OUT_DIR / f)
     ai = sum(active_count(r["issues"]) for r in data["repos"])

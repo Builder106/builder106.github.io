@@ -18,12 +18,14 @@
     --rule: #2A2E33; --hover: #1A1D20; --short: #F08A70; --link: #7EB0F5;
     color-scheme: dark;
   }
+  :root:not([data-theme="light"]) .intro__comic img { filter: invert(0.933) hue-rotate(180deg); }
 }
 :root[data-theme="dark"] {
   --bg: #111315; --ink: #E6E8EB; --ink-soft: #9AA1AA;
   --rule: #2A2E33; --hover: #1A1D20; --short: #F08A70; --link: #7EB0F5;
   color-scheme: dark;
 }
+:root[data-theme="dark"] .intro__comic img { filter: invert(0.933) hue-rotate(180deg); }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -42,8 +44,11 @@ code { font-family: var(--mono); font-size: 0.85em; }
   clip: rect(0 0 0 0); white-space: nowrap;
 }
 
-.intro h1 { font-size: clamp(30px, 5vw, 40px); line-height: 1.1; margin: 0 0 14px; letter-spacing: -0.01em; }
-.intro p { margin: 0; max-width: 60ch; color: var(--ink-soft); }
+.intro h1 { font-size: clamp(30px, 5vw, 40px); line-height: 1.1; margin: 0 0 18px; letter-spacing: -0.01em; }
+.intro__comic { margin: 0; max-width: 360px; }
+.intro__comic img { display: block; width: 100%; height: auto; }
+.intro__comic figcaption { margin-top: 6px; font-size: 13px; color: var(--ink-soft); }
+.intro__comic figcaption a { color: inherit; }
 
 .summary { margin-top: 40px; }
 .summary__total { font-size: 20px; margin: 0 0 16px; }
