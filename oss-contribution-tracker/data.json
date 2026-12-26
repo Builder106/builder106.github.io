@@ -395,6 +395,24 @@
       "merged_prs": []
     },
     {
+      "key": "aws-sdk-go",
+      "name": "aws/aws-sdk-go-v2",
+      "host": "github",
+      "color": "#232F3E",
+      "logo": "aws.svg",
+      "target": 1,
+      "issues": [],
+      "prs": [
+        {
+          "n": 3720,
+          "url": "https://github.com/aws/aws-sdk-go-v2/pull/3720",
+          "state": "open",
+          "title": "aws/retry: make it clear the retry quota error is client-side"
+        }
+      ],
+      "merged_prs": []
+    },
+    {
       "key": "glaxnimate",
       "name": "KDE Glaxnimate",
       "host": "invent",
@@ -520,7 +538,14 @@
       "color": "#FC6D26",
       "logo": "gitlab.svg",
       "target": 1,
-      "issues": [],
+      "issues": [
+        {
+          "n": 651610,
+          "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/651610",
+          "state": "open",
+          "title": "Dependency links in merge request diffs point to invalid GitHub URLs"
+        }
+      ],
       "prs": [
         {
           "n": 286722,
@@ -627,7 +652,8 @@
         "title": "nodestats.getReadyNodes checks nc.Type instead of nc.Status == v1.ConditionTrue",
         "date": "2026-12-26"
       }
-    ]
+    ],
+    "aws/aws-sdk-go-v2": []
   },
   "gh_reviews": {
     "KhronosGroup/glTF-Blender-IO": [],
@@ -637,7 +663,8 @@
     "flutter/flutter": [],
     "meta/zstd": [],
     "open-telemetry/opentelemetry-go-compile-instrumentation": [],
-    "opencost/opencost": []
+    "opencost/opencost": [],
+    "aws/aws-sdk-go-v2": []
   },
   "gh_discussions": {
     "KhronosGroup/glTF-Blender-IO": [],
@@ -647,7 +674,8 @@
     "flutter/flutter": [],
     "meta/zstd": [],
     "open-telemetry/opentelemetry-go-compile-instrumentation": [],
-    "opencost/opencost": []
+    "opencost/opencost": [],
+    "aws/aws-sdk-go-v2": []
   },
   "discourse": {
     "cpython": null
