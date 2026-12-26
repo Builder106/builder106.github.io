@@ -30,6 +30,12 @@ class TestInventData(unittest.TestCase):
         html = refresh.account_block(repo, repo["target"])
         self.assertIn("projects.blender.org unavailable; showing last saved results.", html)
 
+    def test_neovim_has_a_separate_pull_request_target(self):
+        self.assertEqual(refresh.PR_TARGETS["neovim"], 1)
+        repo = {**self.repos["neovim"], "target": 3, "pr_target": 1}
+        for html in (refresh.account_block(repo, 3), refresh.summary_row(repo, 3)):
+            self.assertRegex(html, r"(?s)\d of 3</span>.*\d of 1</span>")
+
 
 class TestFailureReason(unittest.TestCase):
     def test_curl_error_reaches_the_log(self):

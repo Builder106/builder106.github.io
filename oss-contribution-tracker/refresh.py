@@ -59,6 +59,10 @@ REPOS = [
     ("gitlab-runner", "gitlab-org/gitlab-runner", "gitlab", "gitlab-org/gitlab-runner", "#FC6D26", "gitlab.svg", 1),
 ]
 
+# Pull request targets that differ from the issue target. GitHub refused a
+# second open Neovim pull request.
+PR_TARGETS = {"neovim": 1}
+
 # non-PR activity buckets. `query` rows are counted from GitHub; `manual` rows
 # are tallied from CONTRIBUTIONS_LOG.md by matching (project, tag). The repo
 # key ties each bucket back to REPOS so it can reuse that repo's real logo
@@ -390,6 +394,8 @@ def collect() -> dict:
         repo = {"key": key, "name": name, "host": host, "color": col,
                 "logo": logo, "target": target, "issues": issues, "prs": prs,
                 "merged_prs": merged_prs}
+        if key in PR_TARGETS:
+            repo["pr_target"] = PR_TARGETS[key]
         if key == "django":
             trac_issues, trac_stale = django_trac_issues()
             repo["trac_issues"] = trac_issues
@@ -505,6 +511,10 @@ def count_label(active: int, target: int) -> str:
     return f'<span class="{cls}">{active} of {target}</span>'
 
 
+def pr_target(repo: dict) -> int:
+    return repo.get("pr_target", repo["target"])
+
+
 def esc(s: str) -> str:
     return (s.replace("&", "&amp;").replace("<", "&lt;")
              .replace(">", "&gt;").replace('"', "&quot;"))
@@ -569,7 +579,7 @@ def account_block(repo: dict, target: int) -> str:
         {pause_notice}{stale_notice}
         <div class="project__cols">
           {account_column(repo['issues'], target, 'Issues')}
-          {account_column(repo['prs'], target, 'Pull requests')}
+          {account_column(repo['prs'], pr_target(repo), 'Pull requests')}
         </div>
         {merged_section(repo.get('merged_prs', []))}
       </section>''')
@@ -584,7 +594,7 @@ def summary_row(repo: dict, target: int) -> str:
     else:
         label = f'<a href="#{repo["key"]}">{mark}{repo["name"]}{stale}</a>'
     return (f'<tr><th scope="row">{label}</th>'
-            f'<td>{count_label(ai, target)}</td><td>{count_label(ap, target)}</td>'
+            f'<td>{count_label(ai, target)}</td><td>{count_label(ap, pr_target(repo))}</td>'
             f'<td>{len(repo.get("merged_prs", []))}</td></tr>')
 
 def build_html(data: dict) -> str:
@@ -596,6 +606,7 @@ def build_html(data: dict) -> str:
     active_prs = sum(active_count(r["prs"]) for r in repos)
     merged_prs = sum(len(r.get("merged_prs", [])) for r in repos)
     cap = sum(r["target"] for r in repos)
+    pr_cap = sum(pr_target(r) for r in repos)
 
     trial_rows = "".join(summary_row(by_key[k], by_key[k]["target"]) for k in order)
     accounts = "".join(account_block(by_key[k], by_key[k]["target"]) for k in order)
@@ -608,8 +619,8 @@ def build_html(data: dict) -> str:
             .replace("<!--ASOF-->", data["as_of"])
             .replace("<!--AUTHOR-->", data["author"])
             .replace("<!--TB_POSTED-->", str(posted))
-            .replace("<!--TB_CAP-->", str(cap * 2))
-            .replace("<!--TB_TOFILL-->", str(max(0, cap * 2 - posted)))
+            .replace("<!--TB_CAP-->", str(cap + pr_cap))
+            .replace("<!--TB_TOFILL-->", str(max(0, cap + pr_cap - posted)))
             .replace("<!--TB_ISSUES-->", str(active_issues))
             .replace("<!--TB_PRS-->", str(active_prs))
             .replace("<!--TB_CAPHALF-->", str(cap))
@@ -641,7 +652,8 @@ def main() -> int:
     ai = sum(active_count(r["issues"]) for r in data["repos"])
     ap = sum(active_count(r["prs"]) for r in data["repos"])
     total_cap = sum(r["target"] for r in data["repos"])
-    print(f"refreshed {data['as_of']}: active issues {ai}/{total_cap}, active PRs {ap}/{total_cap}")
+    total_pr_cap = sum(pr_target(r) for r in data["repos"])
+    print(f"refreshed {data['as_of']}: active issues {ai}/{total_cap}, active PRs {ap}/{total_pr_cap}")
     return 0
 
 

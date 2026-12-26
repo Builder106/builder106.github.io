@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-25",
+  "as_of": "2026-12-26",
   "week_start": "2026-12-21",
   "author": "Builder106",
   "repos": [
@@ -109,6 +109,12 @@
         }
       ],
       "prs": [
+        {
+          "n": 168589,
+          "url": "https://projects.blender.org/blender/blender/pulls/168589",
+          "state": "open",
+          "title": "Fix #168588: glTF: Wrong intensity for animated lights"
+        },
         {
           "n": 168483,
           "url": "https://projects.blender.org/blender/blender/pulls/168483",
@@ -277,8 +283,16 @@
           "title": "RPC: TCP Authentication Token Generation & Secure Storage"
         }
       ],
-      "prs": [],
-      "merged_prs": []
+      "prs": [
+        {
+          "n": 43488,
+          "url": "https://github.com/neovim/neovim/pull/43488",
+          "state": "open",
+          "title": "feat(server): optional token for TCP clients"
+        }
+      ],
+      "merged_prs": [],
+      "pr_target": 1
     },
     {
       "key": "flutter",
@@ -362,7 +376,14 @@
       "color": "#63E892",
       "logo": "opencost.svg",
       "target": 1,
-      "issues": [],
+      "issues": [
+        {
+          "n": 4554,
+          "url": "https://github.com/opencost/opencost/issues/4554",
+          "state": "open",
+          "title": "S3 storage with SSE-C: `Exists` and `Stat` don't send the key, so repeat exports fail"
+        }
+      ],
       "prs": [
         {
           "n": 4553,
@@ -499,14 +520,7 @@
       "color": "#FC6D26",
       "logo": "gitlab.svg",
       "target": 1,
-      "issues": [
-        {
-          "n": 651197,
-          "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/651197",
-          "state": "open",
-          "title": "Cobertura coverage from a file outside the repository shows up on the next file in the MR diff"
-        }
-      ],
+      "issues": [],
       "prs": [
         {
           "n": 286722,
@@ -591,7 +605,13 @@
       }
     ],
     "django/django": [],
-    "neovim/neovim": [],
+    "neovim/neovim": [
+      {
+        "url": "https://github.com/neovim/neovim/issues/43157",
+        "title": "unreliable test: terminal/buffer_spec: \"scrollback is correct if all output is drained by TermOpen autocommand\"",
+        "date": "2026-12-26"
+      }
+    ],
     "flutter/flutter": [
       {
         "url": "https://github.com/flutter/flutter/issues/193817",
