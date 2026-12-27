@@ -45,10 +45,18 @@ code { font-family: var(--mono); font-size: 0.85em; }
 }
 
 .intro h1 { font-size: clamp(30px, 5vw, 40px); line-height: 1.1; margin: 0 0 18px; letter-spacing: -0.01em; }
+.intro { display: grid; grid-template-columns: 360px 1fr; column-gap: 32px; }
+.intro h1 { grid-column: 1 / -1; }
 .intro__comic { margin: 0; max-width: 360px; }
 .intro__comic img { display: block; width: 100%; height: auto; }
 .intro__comic figcaption { margin-top: 6px; font-size: 13px; color: var(--ink-soft); }
 .intro__comic figcaption a { color: inherit; }
+/* Starts level with the comic's "random person in Nebraska" label. */
+.intro__byline { margin-top: 240px; }
+.intro__byline p { margin: 0; }
+.intro__name { font-size: 26px; font-weight: 600; line-height: 1.2; }
+.intro__byline .intro__role { margin-top: 6px; max-width: 28ch; color: var(--ink-soft); }
+.intro__byline .intro__links { display: flex; gap: 18px; margin-top: 12px; }
 
 .summary { margin-top: 40px; }
 .summary__total { font-size: 20px; margin: 0 0 16px; }
@@ -118,6 +126,8 @@ code { font-family: var(--mono); font-size: 0.85em; }
 
 @media (max-width: 620px) {
   .page { padding-top: 36px; }
+  .intro { grid-template-columns: 1fr; }
+  .intro__byline { margin-top: 24px; }
   .project__cols { grid-template-columns: 1fr; gap: 24px; }
   .summary__table td, .summary__table thead th + th { width: 6.5em; }
 }
