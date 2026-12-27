@@ -52,7 +52,8 @@ code { font-family: var(--mono); font-size: 0.85em; }
 .intro__comic figcaption { margin-top: 6px; font-size: 13px; color: var(--ink-soft); }
 .intro__comic figcaption a { color: inherit; }
 /* Starts level with the comic's "random person in Nebraska" label. */
-.intro__byline { margin-top: 240px; }
+.intro__byline { margin-top: 76px; }
+.intro__portrait { display: block; width: 150px; height: 150px; margin-bottom: 14px; border-radius: 8px; }
 .intro__byline p { margin: 0; }
 .intro__name { font-size: 26px; font-weight: 600; line-height: 1.2; }
 .intro__byline .intro__role { margin-top: 6px; max-width: 28ch; color: var(--ink-soft); }
